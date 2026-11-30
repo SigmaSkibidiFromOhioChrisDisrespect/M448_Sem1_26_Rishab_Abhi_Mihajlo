@@ -1,5 +1,10 @@
 import { Stack } from "expo-router";
+import { PlayerProvider } from "../context/PlayerContext";
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <PlayerProvider>
+      <Stack />
+    </PlayerProvider>
+  );
 }

@@ -1,7 +1,19 @@
 // Context was made with ChatGPT agent, and is used to manage the state of the music player in the application. It provides a centralized way to control playback, manage the queue, and handle playback settings like shuffle and repeat modes.
 // https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6af48865-c2d8-83ea-b699-95d4e350be69?owner_user_id=user-XSYhecBA8B3XrogS8GpBBlnh
 
-import { createContext, ReactNode, useContext, useState } from "react";
+
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  useAudioPlayer,
+  useAudioPlayerStatus,
+} from "expo-audio";
 
 import type { Song } from "../types/music";
 
@@ -10,50 +22,52 @@ type RepeatMode = "off" | "one" | "all";
 
 // Player context structure
 type PlayerContextType = {
-  // Current music
   currentSong: Song | null;
   queue: Song[];
   isPlaying: boolean;
 
-  // Playback progress
   currentTime: number;
   duration: number;
 
-  // Playback settings
   isShuffle: boolean;
   repeatMode: RepeatMode;
 
-  // Music controls
   playSong: (song: Song) => void;
   pauseSong: () => void;
   resumeSong: () => void;
   skipSong: () => void;
   previousSong: () => void;
 
-  // Queue controls
   setQueue: (songs: Song[]) => void;
   addToQueue: (song: Song) => void;
 
-  // Playback settings
   toggleShuffle: () => void;
   toggleRepeat: () => void;
 
-  // Progress controls
   seekTo: (time: number) => void;
   updateProgress: (time: number, total: number) => void;
 };
 
-// Create context
-const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
+const PlayerContext = createContext<PlayerContextType | undefined>(
+  undefined,
+);
 
-// Provider
-export function PlayerProvider({ children }: { children: ReactNode }) {
-  // Current music state
+export function PlayerProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Actual audio engine
+  const player = useAudioPlayer(null);
+  const status = useAudioPlayerStatus(player);
+
+  // Current music
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [queue, setQueue] = useState<Song[]>([]);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(-1);
 
-  // Playback progress
+  // Playback state
+  const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
@@ -61,75 +75,96 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isShuffle, setIsShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>("off");
 
+  // Load and play a song
+  const loadAndPlay = (song: Song) => {
+    if (!song.audioUrl) {
+      console.warn("This song has no playable audio URL.");
+      setIsPlaying(false);
+      return;
+    }
+
+    player.replace(song.audioUrl);
+    player.play();
+
+    setCurrentSong(song);
+    setCurrentTime(0);
+    setDuration(song.duration || 0);
+    setIsPlaying(true);
+  };
+
   // Play selected song
   const playSong = (song: Song) => {
-    setCurrentSong(song);
-    setIsPlaying(true);
-    setCurrentTime(0);
-    setDuration(0);
-
-    setQueue((previousQueue) =>
-      previousQueue.some((item) => item === song)
-        ? previousQueue
-        : [...previousQueue, song],
+    const existingIndex = queue.findIndex(
+      (item) => item.id === song.id,
     );
+
+    if (existingIndex !== -1) {
+      setCurrentIndex(existingIndex);
+    } else {
+      const updatedQueue = [...queue, song];
+      setQueue(updatedQueue);
+      setCurrentIndex(updatedQueue.length - 1);
+    }
+
+    loadAndPlay(song);
   };
 
   // Pause music
   const pauseSong = () => {
+    player.pause();
     setIsPlaying(false);
   };
 
   // Resume music
   const resumeSong = () => {
-    if (currentSong) {
+    if (currentSong?.audioUrl) {
+      player.play();
       setIsPlaying(true);
     }
   };
 
   // Skip to next song
   const skipSong = () => {
-    if (queue.length === 0 || !currentSong) return;
-
-    const currentIndex = queue.indexOf(currentSong);
-    if (currentIndex === -1) return;
-
-    let nextIndex: number;
+    if (queue.length === 0 || currentIndex === -1) return;
 
     if (isShuffle && queue.length > 1) {
-      do {
-        nextIndex = Math.floor(Math.random() * queue.length);
-      } while (nextIndex === currentIndex);
-    } else {
-      nextIndex = currentIndex + 1;
+      let nextIndex = currentIndex;
 
-      if (nextIndex >= queue.length) {
-        if (repeatMode === "all") {
-          nextIndex = 0;
-        } else {
-          setIsPlaying(false);
-          return;
-        }
+      while (nextIndex === currentIndex) {
+        nextIndex = Math.floor(Math.random() * queue.length);
       }
+
+      setCurrentIndex(nextIndex);
+      loadAndPlay(queue[nextIndex]);
+      return;
     }
 
-    setCurrentSong(queue[nextIndex]);
-    setCurrentTime(0);
-    setDuration(0);
-    setIsPlaying(true);
+    const nextIndex = currentIndex + 1;
+
+    if (nextIndex >= queue.length) {
+      if (repeatMode === "all") {
+        setCurrentIndex(0);
+        loadAndPlay(queue[0]);
+      } else {
+        player.pause();
+        setIsPlaying(false);
+      }
+
+      return;
+    }
+
+    setCurrentIndex(nextIndex);
+    loadAndPlay(queue[nextIndex]);
   };
 
-  // Go to previous song
+  // Previous song
   const previousSong = () => {
-    if (queue.length === 0 || !currentSong) return;
+    if (queue.length === 0 || currentIndex <= 0) return;
 
-    const currentIndex = queue.indexOf(currentSong);
-    if (currentIndex <= 0) return;
+    const previousIndex = currentIndex - 1;
 
-    setCurrentSong(queue[currentIndex - 1]);
-    setCurrentTime(0);
-    setDuration(0);
-    setIsPlaying(true);
+    setCurrentIndex(previousIndex);
+    loadAndPlay(queue[previousIndex]);
   };
 
   // Add song to queue
@@ -137,12 +172,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setQueue((previousQueue) => [...previousQueue, song]);
   };
 
-  // Toggle shuffle
+  // Shuffle
   const toggleShuffle = () => {
     setIsShuffle((previous) => !previous);
   };
 
-  // Cycle repeat modes
+  // Repeat
   const toggleRepeat = () => {
     setRepeatMode((previous) => {
       if (previous === "off") return "all";
@@ -151,17 +186,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  // Seek to a specific time
+  // Seek
   const seekTo = (time: number) => {
     const safeTime = Math.max(0, Math.min(time, duration));
+    player.seekTo(safeTime);
     setCurrentTime(safeTime);
   };
 
-  // Update playback progress
-  const updateProgress = (time: number, total: number) => {
-    setCurrentTime(time);
-    setDuration(total);
-  };
+  // Synchronize player progress
+  useEffect(() => {
+    setCurrentTime(status.currentTime ?? 0);
+    setDuration(status.duration ?? 0);
+    setIsPlaying(status.playing);
+  }, [status.currentTime, status.duration, status.playing]);
+
+  // Repeat-one setting
+  useEffect(() => {
+    player.loop = repeatMode === "one";
+  }, [player, repeatMode]);
+
+  // Automatically advance when a song finishes
+  useEffect(() => {
+    if (status.didJustFinish && repeatMode !== "one") {
+      skipSong();
+    }
+  }, [status.didJustFinish]);
 
   return (
     <PlayerContext.Provider
@@ -183,7 +232,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         toggleShuffle,
         toggleRepeat,
         seekTo,
-        updateProgress,
+        updateProgress: (time, total) => {
+          setCurrentTime(time);
+          setDuration(total);
+        },
       }}
     >
       {children}
@@ -196,7 +248,9 @@ export function usePlayerContext() {
   const context = useContext(PlayerContext);
 
   if (!context) {
-    throw new Error("usePlayerContext must be used within PlayerProvider");
+    throw new Error(
+      "usePlayerContext must be used within PlayerProvider",
+    );
   }
 
   return context;
