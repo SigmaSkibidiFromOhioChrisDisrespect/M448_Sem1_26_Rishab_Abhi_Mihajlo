@@ -1,22 +1,25 @@
 // AI GENERATED IN ORDER TO TEST THE API, NOT FINAL CODE.
 
 
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-// Display catalog results without requiring an ID assigned only when a song is saved.
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
 import type { NewSong } from "@/types/music";
 
 type SongCardProps = {
-  // Keep the card and its callback compatible with unsaved search results.
   song: NewSong;
   onPress?: (song: NewSong) => void;
 };
 
 export default function SongCard({ song, onPress }: SongCardProps) {
-  // Convert milliseconds into minutes and seconds
   const formatDuration = (duration: number) => {
-    const seconds = Math.floor(duration / 1000);
-
+    const seconds = Math.floor(duration);
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
 
@@ -24,8 +27,10 @@ export default function SongCard({ song, onPress }: SongCardProps) {
   };
 
   return (
-    <Pressable style={styles.container} onPress={() => onPress?.(song)}>
-      {/* Album artwork */}
+    <Pressable
+      style={styles.container}
+      onPress={() => onPress?.(song)}
+    >
       <Image
         source={
           song.artworkUrl
@@ -35,7 +40,6 @@ export default function SongCard({ song, onPress }: SongCardProps) {
         style={styles.artwork}
       />
 
-      {/* Song information */}
       <View style={styles.songInfo}>
         <Text style={styles.title} numberOfLines={1}>
           {song.title}
@@ -51,12 +55,13 @@ export default function SongCard({ song, onPress }: SongCardProps) {
           </Text>
 
           {song.duration > 0 && (
-            <Text style={styles.duration}>{formatDuration(song.duration)}</Text>
+            <Text style={styles.duration}>
+              {formatDuration(song.duration)}
+            </Text>
           )}
         </View>
       </View>
 
-      {/* Play button */}
       <Text style={styles.playButton}>▶</Text>
     </Pressable>
   );

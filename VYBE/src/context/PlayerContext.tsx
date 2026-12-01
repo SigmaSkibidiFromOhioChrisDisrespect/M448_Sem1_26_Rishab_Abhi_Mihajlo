@@ -1,7 +1,3 @@
-// Context was made with ChatGPT agent, and is used to manage the state of the music player in the application. It provides a centralized way to control playback, manage the queue, and handle playback settings like shuffle and repeat modes.
-// https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6af48865-c2d8-83ea-b699-95d4e350be69?owner_user_id=user-XSYhecBA8B3XrogS8GpBBlnh
-
-
 import {
   createContext,
   ReactNode,
@@ -10,36 +6,29 @@ import {
   useState,
 } from "react";
 
-import {
-  useAudioPlayer,
-  useAudioPlayerStatus,
-} from "expo-audio";
+import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 
-import type { Song } from "../types/music";
+import type { NewSong } from "../types/music";
 
-// Repeat options
 type RepeatMode = "off" | "one" | "all";
 
-// Player context structure
 type PlayerContextType = {
-  currentSong: Song | null;
-  queue: Song[];
+  currentSong: NewSong | null;
+  queue: NewSong[];
   isPlaying: boolean;
-
   currentTime: number;
   duration: number;
-
   isShuffle: boolean;
   repeatMode: RepeatMode;
 
-  playSong: (song: Song) => void;
+  playSong: (song: NewSong, songs?: NewSong[]) => void;
   pauseSong: () => void;
   resumeSong: () => void;
   skipSong: () => void;
   previousSong: () => void;
 
-  setQueue: (songs: Song[]) => void;
-  addToQueue: (song: Song) => void;
+  setQueue: (songs: NewSong[]) => void;
+  addToQueue: (song: NewSong) => void;
 
   toggleShuffle: () => void;
   toggleRepeat: () => void;
@@ -48,37 +37,28 @@ type PlayerContextType = {
   updateProgress: (time: number, total: number) => void;
 };
 
-const PlayerContext = createContext<PlayerContextType | undefined>(
-  undefined,
-);
+const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
 
-export function PlayerProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  // Actual audio engine
+export function PlayerProvider({ children }: { children: ReactNode }) {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
 
-  // Current music
-  const [currentSong, setCurrentSong] = useState<Song | null>(null);
-  const [queue, setQueue] = useState<Song[]>([]);
+  const [currentSong, setCurrentSong] = useState<NewSong | null>(null);
+  const [queue, setQueue] = useState<NewSong[]>([]);
   const [currentIndex, setCurrentIndex] = useState(-1);
 
-  // Playback state
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  // Playback settings
   const [isShuffle, setIsShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>("off");
 
-  // Load and play a song
-  const loadAndPlay = (song: Song) => {
+  const loadAndPlay = (song: NewSong) => {
     if (!song.audioUrl) {
-      console.warn("This song has no playable audio URL.");
+      console.warn(
+        "This song does not have a playable audio URL. YouTube playback needs the YouTube player.",
+      );
       setIsPlaying(false);
       return;
     }
@@ -92,30 +72,31 @@ export function PlayerProvider({
     setIsPlaying(true);
   };
 
-  // Play selected song
-  const playSong = (song: Song) => {
-    const existingIndex = queue.findIndex(
-      (item) => item.id === song.id,
+  const playSong = (song: NewSong, songs?: NewSong[]) => {
+    const updatedQueue = songs ?? queue;
+
+    const existingIndex = updatedQueue.findIndex(
+      (item) =>
+        item.provider === song.provider && item.providerId === song.providerId,
     );
 
     if (existingIndex !== -1) {
+      setQueue(updatedQueue);
       setCurrentIndex(existingIndex);
     } else {
-      const updatedQueue = [...queue, song];
-      setQueue(updatedQueue);
-      setCurrentIndex(updatedQueue.length - 1);
+      const newQueue = [...updatedQueue, song];
+      setQueue(newQueue);
+      setCurrentIndex(newQueue.length - 1);
     }
 
     loadAndPlay(song);
   };
 
-  // Pause music
   const pauseSong = () => {
     player.pause();
     setIsPlaying(false);
   };
 
-  // Resume music
   const resumeSong = () => {
     if (currentSong?.audioUrl) {
       player.play();
@@ -123,7 +104,6 @@ export function PlayerProvider({
     }
   };
 
-  // Skip to next song
   const skipSong = () => {
     if (queue.length === 0 || currentIndex === -1) return;
 
@@ -157,7 +137,6 @@ export function PlayerProvider({
     loadAndPlay(queue[nextIndex]);
   };
 
-  // Previous song
   const previousSong = () => {
     if (queue.length === 0 || currentIndex <= 0) return;
 
@@ -167,17 +146,14 @@ export function PlayerProvider({
     loadAndPlay(queue[previousIndex]);
   };
 
-  // Add song to queue
-  const addToQueue = (song: Song) => {
+  const addToQueue = (song: NewSong) => {
     setQueue((previousQueue) => [...previousQueue, song]);
   };
 
-  // Shuffle
   const toggleShuffle = () => {
     setIsShuffle((previous) => !previous);
   };
 
-  // Repeat
   const toggleRepeat = () => {
     setRepeatMode((previous) => {
       if (previous === "off") return "all";
@@ -186,26 +162,22 @@ export function PlayerProvider({
     });
   };
 
-  // Seek
   const seekTo = (time: number) => {
     const safeTime = Math.max(0, Math.min(time, duration));
     player.seekTo(safeTime);
     setCurrentTime(safeTime);
   };
 
-  // Synchronize player progress
   useEffect(() => {
     setCurrentTime(status.currentTime ?? 0);
     setDuration(status.duration ?? 0);
     setIsPlaying(status.playing);
   }, [status.currentTime, status.duration, status.playing]);
 
-  // Repeat-one setting
   useEffect(() => {
     player.loop = repeatMode === "one";
   }, [player, repeatMode]);
 
-  // Automatically advance when a song finishes
   useEffect(() => {
     if (status.didJustFinish && repeatMode !== "one") {
       skipSong();
@@ -243,14 +215,11 @@ export function PlayerProvider({
   );
 }
 
-// Custom hook
 export function usePlayerContext() {
   const context = useContext(PlayerContext);
 
   if (!context) {
-    throw new Error(
-      "usePlayerContext must be used within PlayerProvider",
-    );
+    throw new Error("usePlayerContext must be used within PlayerProvider");
   }
 
   return context;
