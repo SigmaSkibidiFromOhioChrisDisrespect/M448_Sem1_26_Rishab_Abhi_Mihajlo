@@ -6,6 +6,9 @@ import {
   useState,
 } from "react";
 
+// Use the platform to defer browser-only audio without delaying native playback.
+import { Platform } from "react-native";
+
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 
 import type { NewSong } from "../types/music";
@@ -40,6 +43,22 @@ type PlayerContextType = {
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
+  // Web audio needs the browser Audio API; native audio can initialize immediately.
+  const [canUseAudio, setCanUseAudio] = useState(Platform.OS !== "web");
+
+  // Effects do not run on the server, so web audio starts only after mounting.
+  useEffect(() => {
+    setCanUseAudio(true);
+  }, []);
+
+  // Match the first server/browser render and keep consumers inside their provider.
+  if (!canUseAudio) return null;
+
+  return <AudioPlayerProvider>{children}</AudioPlayerProvider>;
+}
+
+// A separate component keeps the audio hooks unconditional once audio is available.
+function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
 
