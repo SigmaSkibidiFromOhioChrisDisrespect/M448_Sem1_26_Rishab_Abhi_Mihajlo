@@ -1,126 +1,62 @@
-// AI GENERATED IN ORDER TO TEST THE API, NOT FINAL CODE.
-
-
-
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { musicTheme as colors } from "@/constants/theme";
 import type { NewSong } from "@/types/music";
+import PlaybackIcon from "./PlaybackIcon";
 
 type SongCardProps = {
   song: NewSong;
-  onPress?: (song: NewSong) => void;
+  isCurrent: boolean;
+  isPlaying: boolean;
+  onPress: (song: NewSong) => void;
 };
 
-export default function SongCard({ song, onPress }: SongCardProps) {
-  const formatDuration = (duration: number) => {
-    const seconds = Math.floor(duration);
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-
-    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
-  };
+export default function SongCard({ song, isCurrent, isPlaying, onPress }: SongCardProps) {
+  // Only the selected, actively playing song shows Pause; unavailable previews cannot be started.
+  const playing = isCurrent && isPlaying;
+  const unavailable = !song.audioUrl;
+  const action = playing ? "Pause" : isCurrent ? "Resume" : "Play";
+  const seconds = Math.max(0, Math.floor(song.duration));
+  const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
     <Pressable
-      style={styles.container}
-      onPress={() => onPress?.(song)}
+      accessibilityRole="button"
+      accessibilityLabel={unavailable ? `${song.title}, preview unavailable` : `${action} ${song.title} by ${song.artist}`}
+      accessibilityState={{ disabled: unavailable, selected: isCurrent }}
+      disabled={unavailable}
+      onPress={() => onPress(song)}
+      style={({ pressed }) => [styles.container, isCurrent && styles.current, pressed && styles.pressed, unavailable && styles.unavailable]}
     >
-      <Image
-        source={
-          song.artworkUrl
-            ? { uri: song.artworkUrl }
-            : undefined
-        }
-        style={styles.artwork}
-      />
-
-      <View style={styles.songInfo}>
-        <Text style={styles.title} numberOfLines={1}>
-          {song.title}
+      <Image source={song.artworkUrl ? { uri: song.artworkUrl } : undefined} style={styles.artwork} />
+      <View style={styles.info}>
+        <Text style={styles.title} numberOfLines={1}>{song.title}</Text>
+        <Text style={styles.artist} numberOfLines={1}>{song.artist}</Text>
+        {/* iTunes supplies previews; the duration alongside them is the full catalog track length. */}
+        <Text style={[styles.detail, isCurrent && styles.activeDetail]} numberOfLines={1}>
+          {unavailable ? "Preview unavailable" : playing ? "Playing preview" : isCurrent ? "Paused · tap to resume" : "iTunes preview"}
+          {seconds > 0 ? `  ·  Track ${duration}` : ""}
         </Text>
-
-        <Text style={styles.artist} numberOfLines={1}>
-          {song.artist}
-        </Text>
-
-        <View style={styles.details}>
-          <Text style={styles.provider}>
-            {song.provider === "youtube" ? "YouTube" : "iTunes"}
-          </Text>
-
-          {song.duration > 0 && (
-            <Text style={styles.duration}>
-              {formatDuration(song.duration)}
-            </Text>
-          )}
-        </View>
       </View>
-
-      <Text style={styles.playButton}>▶</Text>
+      {/* The entire row is one accessible button, including the 44-point icon target. */}
+      <View style={styles.control}>
+        {unavailable ? <Text style={styles.unavailableMark}>—</Text> : <PlaybackIcon playing={playing} color={colors.text} />}
+      </View>
     </Pressable>
   );
 }
 
+// Restore plain gray song rows and white icons while preserving playback state and touch targets.
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#1E1E1E",
-    padding: 10,
-    borderRadius: 12,
-    gap: 12,
-  },
-
-  artwork: {
-    width: 60,
-    height: 60,
-    borderRadius: 8,
-    backgroundColor: "#333333",
-  },
-
-  songInfo: {
-    flex: 1,
-    justifyContent: "center",
-    gap: 4,
-  },
-
-  title: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  artist: {
-    color: "#AAAAAA",
-    fontSize: 13,
-  },
-
-  details: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-
-  provider: {
-    color: "#A78BFA",
-    fontSize: 11,
-    fontWeight: "600",
-  },
-
-  duration: {
-    color: "#888888",
-    fontSize: 11,
-  },
-
-  playButton: {
-    color: "#FFFFFF",
-    fontSize: 22,
-    paddingHorizontal: 8,
-  },
+  container: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, padding: 10, borderRadius: 8, gap: 12, minHeight: 80 },
+  current: { backgroundColor: colors.accentSoft },
+  pressed: { opacity: 0.75 },
+  unavailable: { opacity: 0.6 },
+  artwork: { width: 60, height: 60, borderRadius: 6, backgroundColor: colors.elevated },
+  info: { flex: 1, minWidth: 0, gap: 4 },
+  title: { color: colors.text, fontSize: 15, fontWeight: "600" },
+  artist: { color: colors.muted, fontSize: 13 },
+  detail: { color: colors.muted, fontSize: 11 },
+  activeDetail: { color: colors.text },
+  control: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  unavailableMark: { color: colors.muted, fontSize: 20 },
 });

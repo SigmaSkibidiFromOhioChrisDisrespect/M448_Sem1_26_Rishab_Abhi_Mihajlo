@@ -1,56 +1,60 @@
-// AI GENERATED IN ORDER TO TEST THE API, NOT FINAL CODE.
-
-import { FlatList, StyleSheet, Text, View } from "react-native";
-
+import type { ReactElement } from "react";
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { musicTheme as colors } from "@/constants/theme";
 import { usePlayerContext } from "@/context/PlayerContext";
 import type { NewSong } from "@/types/music";
 import SongCard from "./SongCard";
 
 type SongListProps = {
   songs: NewSong[];
+  header?: ReactElement;
+  emptyMessage?: string;
+  // Search supplies its own padding; album pages still use the full scrolling layout.
+  embedded?: boolean;
 };
 
-export default function SongList({ songs }: SongListProps) {
-  const { playSong } = usePlayerContext();
+export default function SongList({ songs, header, emptyMessage = "No songs to display.", embedded = false }: SongListProps) {
+  const { currentSong, isPlaying, playSong, pauseSong, resumeSong } = usePlayerContext();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  // Match catalog identity, not object identity, so refreshed search/album results share playback state.
+  const isCurrentSong = (song: NewSong) => currentSong?.provider === song.provider && currentSong.providerId === song.providerId;
+  const toggleSong = (song: NewSong) => {
+    if (!song.audioUrl) return;
+    if (isCurrentSong(song)) {
+      // Pause/resume retains the current position instead of replacing and restarting the source.
+      if (isPlaying) pauseSong();
+      else resumeSong();
+    } else {
+      // Keep automatic queue progression away from tracks that have no playable preview.
+      playSong(song, songs.filter((item) => Boolean(item.audioUrl)));
+    }
+  };
 
   return (
     <FlatList
+      style={styles.list}
       data={songs}
+      extraData={{ currentSong, isPlaying }}
       keyExtractor={(item) => `${item.provider}-${item.providerId}`}
-      renderItem={({ item }) => (
-        <SongCard
-          song={item}
-          onPress={(selectedSong) => playSong(selectedSong, songs)}
-        />
-      )}
-      ListEmptyComponent={
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No songs to display.</Text>
-        </View>
-      }
+      renderItem={({ item }) => <SongCard song={item} isCurrent={isCurrentSong(item)} isPlaying={isPlaying} onPress={toggleSong} />}
+      // One vertical list lets headers and results scroll together, including short landscape screens.
+      ListHeaderComponent={header}
+      ListEmptyComponent={emptyMessage ? <Text style={styles.empty}>{emptyMessage}</Text> : undefined}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.list}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={[styles.content, { paddingTop: embedded ? 0 : 20, paddingHorizontal: embedded ? 0 : width >= 768 ? 32 : 20, paddingBottom: Math.max(insets.bottom, 20) + 20 }]}
     />
   );
 }
 
+// Center the content on iPad while letting it shrink naturally for phones and split view.
 const styles = StyleSheet.create({
-  list: {
-    paddingBottom: 20,
-  },
-
-  separator: {
-    height: 12,
-  },
-
-  emptyContainer: {
-    alignItems: "center",
-    padding: 20,
-  },
-
-  emptyText: {
-    color: "#888888",
-    fontSize: 14,
-  },
+  list: { flex: 1, width: "100%", backgroundColor: colors.background },
+  content: { width: "100%", maxWidth: 1040, alignSelf: "center", paddingTop: 20 },
+  separator: { height: 10 },
+  empty: { color: colors.muted, fontSize: 15, textAlign: "center", paddingVertical: 28, lineHeight: 23 },
 });

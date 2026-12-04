@@ -1,183 +1,175 @@
+// Keep album playback in the same song cards as search, with one scrollable page.
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
-//comments
-import { getITunesAlbumTracks } from "../../services/api/itunes";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
+import SongList from "@/components/music/SongList";
+import { musicTheme } from "@/constants/theme";
+import { getITunesAlbumTracks } from "@/services/api/itunes";
 import type { NewSong } from "@/types/music";
 
-export default function AlbumDetailsScreen() {
-  const { id, title, artist, artworkUrl } = useLocalSearchParams<{
-    id: string;
-    title: string;
-    artist: string;
-    artworkUrl: string;
-  }>();
+// Normalize route values instead of trusting a type annotation on a direct URL.
+type AlbumParams = {
+  id?: string | string[];
+  provider?: string | string[];
+  title?: string | string[];
+  artist?: string | string[];
+  artworkUrl?: string | string[];
+};
+const firstParam = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 
-  const [songs, setSongs] = useState<NewSong[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+type AlbumLoadState = {
+  key: string;
+  songs: NewSong[];
+  loading: boolean;
+  error: string | null;
+};
+
+export default function AlbumDetailsScreen() {
+  const params = useLocalSearchParams<AlbumParams>();
+  // Subscribe to navigation state instead of reading the imperative router during render.
+  const canGoBack = useCanGoBack();
+  const albumId = firstParam(params.id);
+  const provider = firstParam(params.provider) || "itunes";
+  const albumKey = `${provider}:${albumId}`;
+  const validAlbum = /^[1-9]\d*$/.test(albumId) && provider === "itunes";
+  const [retry, setRetry] = useState(0);
+  const [loadState, setLoadState] = useState<AlbumLoadState>({
+    key: albumKey, songs: [], loading: true, error: null,
+  });
+
+  // Hide a previous album immediately when the URL changes, before the next effect runs.
+  const { songs, loading, error } = loadState.key === albumKey
+    ? loadState
+    : { songs: [], loading: true, error: null };
 
   useEffect(() => {
-    const fetchTracks = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+    let active = true;
+    setLoadState({ key: albumKey, songs: [], loading: true, error: null });
 
-        const results = await getITunesAlbumTracks(id);
-        setSongs(results);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Could not load album tracks.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (id) {
-      fetchTracks();
+    // Invalid or unsupported links must finish loading without sending a malformed lookup.
+    if (!validAlbum) {
+      setLoadState({
+        key: albumKey, songs: [], loading: false,
+        error: "This album link is unavailable. Open an album from search.",
+      });
+      return () => { active = false; };
     }
-  }, [id]);
 
-  const formatDuration = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+    getITunesAlbumTracks(albumId)
+      .then((results) => {
+        if (active) setLoadState({ key: albumKey, songs: results, loading: false, error: null });
+      })
+      .catch(() => {
+        if (active) setLoadState({
+          key: albumKey, songs: [], loading: false,
+          error: "Could not load the album. Check your connection and try again.",
+        });
+      });
 
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-  };
+    // Ignore a late response after navigating away, choosing another album, or retrying.
+    return () => { active = false; };
+  }, [albumId, albumKey, validAlbum, retry]);
 
-  return (
-    <View style={styles.container}>
-      <Pressable onPress={() => router.back()}>
-        <Text style={styles.backButton}>‹ Back</Text>
-      </Pressable>
+  // Deep links may omit display metadata; loaded tracks provide a useful fallback.
+  const title = firstParam(params.title) || songs[0]?.album || "Album";
+  const artist = firstParam(params.artist) || songs[0]?.artist || "Album tracks";
+  const artworkUrl = firstParam(params.artworkUrl) || songs[0]?.artworkUrl;
+  const previewCount = songs.filter((song) => Boolean(song.audioUrl)).length;
 
-      <View style={styles.albumHeader}>
-        <Image source={{ uri: artworkUrl }} style={styles.artwork} />
+  const header = (
+    <View style={styles.header}>
+      {/* A direct album URL has no stack back button, so provide a way into search. */}
+      {!canGoBack && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go to search"
+          onPress={() => router.replace("/search")}
+          style={({ pressed }) => [styles.searchLink, pressed && styles.pressed]}
+        >
+          <Text style={styles.searchLinkText}>‹ Search</Text>
+        </Pressable>
+      )}
 
-        <Text style={styles.albumTitle}>{title}</Text>
-        <Text style={styles.artist}>{artist}</Text>
-        <Text style={styles.trackCount}>{songs.length} songs</Text>
+      {/* Restore the simple centered album header while keeping it in the scrolling track list. */}
+      <View style={styles.hero}>
+        <View style={styles.cover}>
+          {artworkUrl ? (
+            <Image source={{ uri: artworkUrl }} style={styles.artwork} accessible={false} />
+          ) : (
+            <Text style={styles.coverFallback} accessible={false}>♫</Text>
+          )}
+        </View>
+        <View style={styles.details}>
+          <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+          <Text style={styles.artist}>{artist}</Text>
+          <Text style={styles.count}>
+            {loading ? "Loading tracks…" : error ? "Album previews" :
+              `${songs.length} ${songs.length === 1 ? "track" : "tracks"} · ${previewCount} ${previewCount === 1 ? "preview" : "previews"}`}
+          </Text>
+          <Text style={styles.hint}>Tap a track to play or pause its preview.</Text>
+        </View>
       </View>
 
+      {/* Loading and retry feedback live in the header, avoiding another nested vertical list. */}
       {loading && (
-        <ActivityIndicator size="large" color="white" style={styles.loading} />
+        <View style={styles.status}>
+          <ActivityIndicator color={musicTheme.accent} accessibilityLabel="Loading album tracks" />
+          <Text style={styles.statusText}>Loading album tracks…</Text>
+        </View>
       )}
-
-      {error && <Text style={styles.error}>{error}</Text>}
-
-      {!loading && !error && (
-        <FlatList
-          data={songs}
-          keyExtractor={(item) => item.providerId}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <Text style={styles.empty}>No tracks found for this album.</Text>
-          }
-          renderItem={({ item, index }) => (
-            <Pressable style={styles.songRow}>
-              <Text style={styles.songNumber}>{index + 1}</Text>
-
-              <View style={styles.songInfo}>
-                <Text style={styles.songTitle}>{item.title}</Text>
-                <Text style={styles.songArtist}>{item.artist}</Text>
-              </View>
-
-              <Text style={styles.duration}>
-                {formatDuration(item.duration)}
-              </Text>
+      {error && (
+        <View style={styles.errorBox}>
+          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+          {validAlbum && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading album tracks"
+              onPress={() => setRetry((value) => value + 1)}
+              style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+            >
+              <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           )}
-        />
+        </View>
       )}
+      {!loading && !error && <Text accessibilityRole="header" style={styles.sectionTitle}>Tracks</Text>}
+    </View>
+  );
+
+  return (
+    <View style={styles.screen}>
+      {/* Shared cards provide play/pause, disabled unavailable previews, and the current-song state. */}
+      <SongList
+        songs={loading || error ? [] : songs}
+        header={header}
+        emptyMessage={loading || error ? "" : "No tracks found for this album."}
+      />
     </View>
   );
 }
 
+// Basic artwork, white titles, and gray metadata match the original screen; touch targets remain usable on iPad.
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#121212",
-    padding: 20,
-  },
-  backButton: {
-    color: "white",
-    fontSize: 18,
-    marginBottom: 25,
-  },
-  albumHeader: {
-    alignItems: "center",
-    marginBottom: 30,
-  },
-  artwork: {
-    width: 190,
-    height: 190,
-    borderRadius: 12,
-    marginBottom: 20,
-  },
-  albumTitle: {
-    color: "white",
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-  artist: {
-    color: "#AAAAAA",
-    fontSize: 16,
-    marginTop: 5,
-  },
-  trackCount: {
-    color: "#777777",
-    fontSize: 13,
-    marginTop: 8,
-  },
-  loading: {
-    marginTop: 30,
-  },
-  error: {
-    color: "#FF5555",
-    textAlign: "center",
-  },
-  empty: {
-    color: "#888888",
-    textAlign: "center",
-    marginTop: 20,
-  },
-  songRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: "#292929",
-  },
-  songNumber: {
-    color: "#888888",
-    width: 30,
-    fontSize: 14,
-  },
-  songInfo: {
-    flex: 1,
-  },
-  songTitle: {
-    color: "white",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  songArtist: {
-    color: "#888888",
-    fontSize: 13,
-    marginTop: 3,
-  },
-  duration: {
-    color: "#888888",
-    fontSize: 13,
-  },
+  screen: { flex: 1, backgroundColor: musicTheme.background },
+  header: { paddingTop: 20, paddingBottom: 12 },
+  searchLink: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", alignSelf: "flex-start", marginBottom: 12 },
+  searchLinkText: { color: musicTheme.text, fontSize: 18 },
+  pressed: { opacity: 0.75 },
+  hero: { alignItems: "center", gap: 20, marginBottom: 30 },
+  cover: { width: 190, height: 190, borderRadius: 12, backgroundColor: musicTheme.elevated, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  artwork: { width: "100%", height: "100%" },
+  coverFallback: { color: musicTheme.muted, fontSize: 64 },
+  details: { gap: 8, alignItems: "center", width: "100%" },
+  title: { color: musicTheme.text, fontSize: 24, lineHeight: 30, fontWeight: "bold", textAlign: "center" },
+  artist: { color: musicTheme.muted, fontSize: 16, lineHeight: 23, textAlign: "center" },
+  count: { color: musicTheme.muted, fontSize: 13 },
+  hint: { color: musicTheme.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 4 },
+  status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 24 },
+  statusText: { color: musicTheme.muted, fontSize: 14 },
+  errorBox: { paddingVertical: 12, gap: 12, alignItems: "center" },
+  error: { color: musicTheme.danger, fontSize: 14, lineHeight: 21, textAlign: "center" },
+  retry: { minHeight: 44, paddingHorizontal: 18, borderRadius: 6, backgroundColor: musicTheme.elevated, justifyContent: "center" },
+  retryText: { color: musicTheme.text, fontSize: 14 },
+  sectionTitle: { color: musicTheme.text, fontSize: 18, fontWeight: "600" },
 });

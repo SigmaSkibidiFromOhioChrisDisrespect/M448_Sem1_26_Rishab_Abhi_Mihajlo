@@ -98,16 +98,27 @@ type ITunesTrackResult = {
   trackTimeMillis?: number;
   previewUrl?: string;
   collectionId: number;
+  // Album lookups can span multiple discs; keep the catalog's track order.
+  discNumber?: number;
+  trackNumber?: number;
 };
 
 // Fetch all songs belonging to an album.
 export async function getITunesAlbumTracks(
   collectionId: string
 ): Promise<NewSong[]> {
+  // Validate direct-link IDs before requesting a collection, including accidental whitespace.
+  const albumId = collectionId.trim();
+  if (!/^[1-9]\d*$/.test(albumId)) {
+    throw new Error("Invalid album ID.");
+  }
+
   const params = new URLSearchParams({
-    id: collectionId,
+    id: albumId,
     entity: "song",
     country: "us",
+    // Include larger albums instead of relying on the API's default result limit.
+    limit: "200",
   });
 
   const response = await fetch(
@@ -128,7 +139,12 @@ export async function getITunesAlbumTracks(
       (item) =>
         item.wrapperType === "track" &&
         item.kind === "song" &&
-        String(item.collectionId) === collectionId
+        String(item.collectionId) === albumId
+    )
+    // Sort only the filtered album tracks; metadata and other collections never become songs.
+    .sort((left, right) =>
+      (left.discNumber ?? 1) - (right.discNumber ?? 1) ||
+      (left.trackNumber ?? 0) - (right.trackNumber ?? 0)
     )
     .map(
       (item): NewSong => ({

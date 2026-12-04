@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
+// Restore the original basic starting screen and its link to Search.
 export default function Index() {
   return (
     <View style={styles.container}>
@@ -11,11 +12,5 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-  },
+  container: { flex: 1, width: "100%", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
 });

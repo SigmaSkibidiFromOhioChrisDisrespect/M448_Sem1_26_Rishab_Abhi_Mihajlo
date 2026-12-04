@@ -1,45 +1,30 @@
 import { FlatList, StyleSheet, Text, View } from "react-native";
-
+import { musicTheme as colors } from "@/constants/theme";
 import type { Album } from "@/types/music";
 import AlbumCard from "./AlbumCard";
 
-type AlbumListProps = {
-  albums: Album[];
-};
+type AlbumListProps = { albums: Album[] };
 
+// Restore the original vertical album list while preserving clickable album rows.
 export default function AlbumList({ albums }: AlbumListProps) {
   return (
     <FlatList
+      style={styles.list}
       data={albums}
       keyExtractor={(item) => `${item.provider}-${item.providerId}`}
       renderItem={({ item }) => <AlbumCard album={item} />}
-      ListEmptyComponent={
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>
-            No albums to display.
-          </Text>
-        </View>
-      }
       ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ListEmptyComponent={<Text style={styles.empty}>No albums to display.</Text>}
+      keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={styles.content}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    paddingBottom: 20,
-  },
-  separator: {
-    height: 12,
-  },
-  emptyContainer: {
-    alignItems: "center",
-    padding: 20,
-  },
-  emptyText: {
-    color: "#888888",
-    fontSize: 14,
-  },
+  list: { flex: 1 },
+  content: { paddingBottom: 20 },
+  separator: { height: 12 },
+  empty: { color: colors.muted, textAlign: "center", padding: 20 },
 });

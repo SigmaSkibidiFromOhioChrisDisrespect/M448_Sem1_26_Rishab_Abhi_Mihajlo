@@ -1,5 +1,5 @@
-import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, TextInput } from "react-native";
+import { musicTheme as colors } from "@/constants/theme";
 
 type Props = {
   placeholder: string;
@@ -9,40 +9,26 @@ type Props = {
   onSubmitEditing: () => void;
 };
 
-const Textfield: React.FC<Props> = ({
-  placeholder,
-  backgroundColor,
-  value,
-  onChangeText,
-  onSubmitEditing,
-}) => {
+// A fluid, labeled search field supports hardware keyboards, touch, and narrow split-screen widths.
+export default function Textfield({ placeholder, backgroundColor, value, onChangeText, onSubmitEditing }: Props) {
   return (
-    <View>
-      <TextInput
-        style={[styles.inputBox, backgroundColor && { backgroundColor }]}
-        placeholder={placeholder}
-        placeholderTextColor="black"
-        value={value}
-        onChangeText={onChangeText}
-        onSubmitEditing={onSubmitEditing}
-        returnKeyType="search"
-      />
-    </View>
+    <TextInput
+      accessibilityLabel="Search songs, albums, or artists"
+      style={[styles.input, backgroundColor ? { backgroundColor } : undefined]}
+      placeholder={placeholder}
+      placeholderTextColor={colors.muted}
+      selectionColor={colors.accent}
+      value={value}
+      onChangeText={onChangeText}
+      onSubmitEditing={onSubmitEditing}
+      returnKeyType="search"
+      autoCorrect={false}
+      autoCapitalize="none"
+    />
   );
-};
+}
 
-export default Textfield;
-
+// Use a basic gray input with a small border; retain responsive sizing and keyboard behavior.
 const styles = StyleSheet.create({
-  inputBox: {
-    height: 40,
-    width: 200,
-    borderWidth: 2,
-    borderColor: "gray",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    marginVertical: 10,
-    fontSize: 16,
-    color: "white",
-  },
+  input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 10, fontSize: 16, color: colors.text, backgroundColor: colors.surface },
 });

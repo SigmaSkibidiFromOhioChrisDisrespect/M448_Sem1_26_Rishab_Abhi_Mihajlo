@@ -118,6 +118,11 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
   const resumeSong = () => {
     if (currentSong?.audioUrl) {
+      // Restart a completed preview through the existing load path; ordinary pauses keep their position.
+      if (player.duration > 0 && player.currentTime >= player.duration) {
+        loadAndPlay(currentSong);
+        return;
+      }
       player.play();
       setIsPlaying(true);
     }
