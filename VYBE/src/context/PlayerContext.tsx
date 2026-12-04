@@ -10,7 +10,9 @@ import {
 import { Platform } from "react-native";
 
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { useSQLiteContext } from "expo-sqlite";
 
+import { recordPlay } from "../database/history";
 import type { NewSong } from "../types/music";
 
 type RepeatMode = "off" | "one" | "all";
@@ -61,6 +63,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
+  // Provided by SQLiteProvider in _layout.tsx; used to save listening history.
+  const db = useSQLiteContext();
 
   const [currentSong, setCurrentSong] = useState<NewSong | null>(null);
   const [queue, setQueue] = useState<NewSong[]>([]);
@@ -89,6 +93,11 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setCurrentTime(0);
     setDuration(song.duration || 0);
     setIsPlaying(true);
+
+    // Save the play to SQLite history in the background; a database error must never stop playback.
+    recordPlay(db, song).catch((error) => {
+      console.warn("[VYBE database] Could not save listening history:", error);
+    });
   };
 
   const playSong = (song: NewSong, songs?: NewSong[]) => {

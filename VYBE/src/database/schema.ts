@@ -46,4 +46,10 @@ export const CREATE_TABLES = `
     playedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (songId) REFERENCES songs(id) ON DELETE CASCADE
   );
+
+  -- Indexes speed up the "recently played" and "recent searches" queries.
+  -- IF NOT EXISTS makes them safe to add to databases that were created before them.
+  CREATE INDEX IF NOT EXISTS idx_history_songId ON history (songId);
+  CREATE INDEX IF NOT EXISTS idx_history_playedAt ON history (playedAt);
+  CREATE INDEX IF NOT EXISTS idx_searches_searchedAt ON searches (searchedAt);
 `;

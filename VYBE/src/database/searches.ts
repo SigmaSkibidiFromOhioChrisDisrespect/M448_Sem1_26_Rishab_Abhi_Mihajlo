@@ -12,24 +12,47 @@ export interface Search {
   searchedAt: string;
 }
 
-// Insert a search
+const MAX_QUERY_LENGTH = 200;
+
+// Insert a search. Blank queries are rejected, and an earlier identical search
+// (ignoring upper/lower case) is replaced so the list does not fill with duplicates.
 export const insertSearch = async (
   db: SQLiteDatabase,
   query: string,
 ): Promise<number> => {
+  const cleanedQuery = String(query ?? "").trim().slice(0, MAX_QUERY_LENGTH);
+  if (!cleanedQuery) {
+    throw new Error("Cannot save an empty search.");
+  }
+
+  await db.runAsync(
+    "DELETE FROM searches WHERE query = ? COLLATE NOCASE;",
+    cleanedQuery,
+  );
   const result = await db.runAsync(
     `INSERT INTO searches (query)
      VALUES (?);`,
-    query,
+    cleanedQuery,
   );
 
   return result.lastInsertRowId;
 };
 
-// Retrieve all searches
+// Retrieve all searches (newest first; id breaks ties within the same second)
 export const fetchSearches = async (db: SQLiteDatabase): Promise<Search[]> => {
   return db.getAllAsync<Search>(
-    "SELECT * FROM searches ORDER BY searchedAt DESC;",
+    "SELECT * FROM searches ORDER BY searchedAt DESC, id DESC;",
+  );
+};
+
+// Retrieve the most recent searches, newest first
+export const fetchRecentSearches = async (
+  db: SQLiteDatabase,
+  limit = 10,
+): Promise<Search[]> => {
+  return db.getAllAsync<Search>(
+    "SELECT * FROM searches ORDER BY searchedAt DESC, id DESC LIMIT ?;",
+    Math.max(1, Math.floor(limit)),
   );
 };
 
@@ -39,4 +62,17 @@ export const fetchSearchById = async (
   id: number,
 ): Promise<Search | null> => {
   return db.getFirstAsync<Search>("SELECT * FROM searches WHERE id = ?;", id);
+};
+
+// Delete one saved search
+export const deleteSearch = async (
+  db: SQLiteDatabase,
+  id: number,
+): Promise<void> => {
+  await db.runAsync("DELETE FROM searches WHERE id = ?;", id);
+};
+
+// Clear all saved searches
+export const clearSearches = async (db: SQLiteDatabase): Promise<void> => {
+  await db.runAsync("DELETE FROM searches;");
 };
