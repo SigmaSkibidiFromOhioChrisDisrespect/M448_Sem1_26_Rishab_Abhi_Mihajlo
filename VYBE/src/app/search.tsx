@@ -31,7 +31,7 @@ export default function SearchScreen() {
           <Text style={styles.buttonText}>Search</Text>
         </Pressable>
       </View>
-      {loading && <ActivityIndicator accessibilityLabel="Searching music" size="large" color={colors.text} style={styles.status} />}
+      {loading && <ActivityIndicator accessibilityLabel="Searching music" size="large" color={colors.accent} style={styles.status} />}
       {error && <Text accessibilityRole="alert" style={styles.error}>{error} Try searching again.</Text>}
       {!loading && albums.length > 0 && (
         <View style={styles.results}>
@@ -54,18 +54,19 @@ export default function SearchScreen() {
   );
 }
 
+// Dark accent text sits on the page canvas; white button text and danger feedback sit on dark surfaces.
 // Basic spacing and two bounded lists match the original layout without fixed screen widths.
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, padding: 20 },
-  heading: { color: colors.text, fontSize: 28, fontWeight: "bold", marginBottom: 20 },
+  heading: { color: colors.accent, fontSize: 28, fontWeight: "bold", marginBottom: 20 },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   field: { flex: 1, minWidth: 0 },
   searchButton: { minHeight: 44, paddingHorizontal: 12, borderRadius: 4, backgroundColor: colors.elevated, justifyContent: "center" },
   buttonText: { color: colors.text, fontSize: 14 },
   dimmed: { opacity: 0.5 },
   status: { marginTop: 25 },
-  error: { color: colors.danger, marginTop: 15 },
+  error: { color: colors.danger, backgroundColor: colors.surface, marginTop: 15 },
   results: { flex: 1, minHeight: 0, marginTop: 25 },
-  sectionTitle: { color: colors.text, fontSize: 18, fontWeight: "600", marginBottom: 15 },
-  message: { color: colors.muted, marginTop: 25, textAlign: "center", lineHeight: 22 },
+  sectionTitle: { color: colors.accent, fontSize: 18, fontWeight: "600", marginBottom: 15 },
+  message: { color: colors.accent, marginTop: 25, textAlign: "center", lineHeight: 22 },
 });

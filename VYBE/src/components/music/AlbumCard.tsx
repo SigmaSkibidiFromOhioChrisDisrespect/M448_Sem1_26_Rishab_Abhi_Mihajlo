@@ -29,12 +29,13 @@ export default function AlbumCard({ album }: AlbumCardProps) {
   );
 }
 
+// Album rows sit directly on the page background, so use its contrasting accent text.
 // Plain, flexible rows retain comfortable touch targets on both phones and iPad.
 const styles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 65 },
   pressed: { opacity: 0.7 },
   artwork: { width: 65, height: 65, borderRadius: 6, backgroundColor: colors.elevated },
   details: { flex: 1, minWidth: 0, gap: 4 },
-  title: { color: colors.text, fontSize: 16, fontWeight: "600" },
-  artist: { color: colors.muted, fontSize: 14 },
+  title: { color: colors.accent, fontSize: 16, fontWeight: "600" },
+  artist: { color: colors.accent, fontSize: 14 },
 });

@@ -1,3 +1,4 @@
+import { musicTheme as colors } from "@/constants/theme";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { usePlayerContext } from "@/context/PlayerContext";
 import PlaybackIcon from "./PlaybackIcon";
@@ -15,15 +16,15 @@ export default function HeaderPlaybackControl() {
       onPress={isPlaying ? pauseSong : resumeSong}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <PlaybackIcon playing={isPlaying} color="#0066CC" />
+      <PlaybackIcon playing={isPlaying} color={colors.text} />
       <Text style={styles.label}>{isPlaying ? "Pause" : "Resume"}</Text>
     </Pressable>
   );
 }
 
-// Use a plain header action while keeping pause/resume accessible on every page.
+// Match the light header text so the icon and label remain visible on the dark surface.
 const styles = StyleSheet.create({
   button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 8, marginRight: 8, minHeight: 44 },
-  label: { color: "#0066CC", fontSize: 14 },
+  label: { color: colors.text, fontSize: 14 },
   pressed: { opacity: 0.7 },
 });

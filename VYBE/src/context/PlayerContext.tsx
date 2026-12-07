@@ -25,6 +25,8 @@ type PlayerContextType = {
   duration: number;
   isShuffle: boolean;
   repeatMode: RepeatMode;
+  // Changes only after a play is stored, so Home can refresh completed SQL writes.
+  historyRevision: number;
 
   playSong: (song: NewSong, songs?: NewSong[]) => void;
   pauseSong: () => void;
@@ -76,6 +78,7 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
   const [isShuffle, setIsShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>("off");
+  const [historyRevision, setHistoryRevision] = useState(0);
 
   const loadAndPlay = (song: NewSong) => {
     if (!song.audioUrl) {
@@ -95,9 +98,14 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setIsPlaying(true);
 
     // Save the play to SQLite history in the background; a database error must never stop playback.
-    recordPlay(db, song).catch((error) => {
-      console.warn("[VYBE database] Could not save listening history:", error);
-    });
+    recordPlay(db, song)
+      .then(() => {
+        // Notify Home after the insert completes; pause/resume does not create extra history.
+        setHistoryRevision((revision) => revision + 1);
+      })
+      .catch((error) => {
+        console.warn("[VYBE database] Could not save listening history:", error);
+      });
   };
 
   const playSong = (song: NewSong, songs?: NewSong[]) => {
@@ -227,6 +235,7 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
         duration,
         isShuffle,
         repeatMode,
+        historyRevision,
         playSong,
         pauseSong,
         resumeSong,

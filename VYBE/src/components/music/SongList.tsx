@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { musicTheme as colors } from "@/constants/theme";
 import { usePlayerContext } from "@/context/PlayerContext";
@@ -12,9 +12,11 @@ type SongListProps = {
   emptyMessage?: string;
   // Search supplies its own padding; album pages still use the full scrolling layout.
   embedded?: boolean;
+  // Allow a screen to supply its themed background while sharing the same playable song rows.
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function SongList({ songs, header, emptyMessage = "No songs to display.", embedded = false }: SongListProps) {
+export default function SongList({ songs, header, emptyMessage = "No songs to display.", embedded = false, style }: SongListProps) {
   const { currentSong, isPlaying, playSong, pauseSong, resumeSong } = usePlayerContext();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -35,7 +37,7 @@ export default function SongList({ songs, header, emptyMessage = "No songs to di
 
   return (
     <FlatList
-      style={styles.list}
+      style={[styles.list, style]}
       data={songs}
       extraData={{ currentSong, isPlaying }}
       keyExtractor={(item) => `${item.provider}-${item.providerId}`}
@@ -51,10 +53,11 @@ export default function SongList({ songs, header, emptyMessage = "No songs to di
   );
 }
 
+// Empty feedback uses dark accent text on the shared light page background.
 // Center the content on iPad while letting it shrink naturally for phones and split view.
 const styles = StyleSheet.create({
   list: { flex: 1, width: "100%", backgroundColor: colors.background },
   content: { width: "100%", maxWidth: 1040, alignSelf: "center", paddingTop: 20 },
   separator: { height: 10 },
-  empty: { color: colors.muted, fontSize: 15, textAlign: "center", paddingVertical: 28, lineHeight: 23 },
+  empty: { color: colors.accent, fontSize: 15, textAlign: "center", paddingVertical: 28, lineHeight: 23 },
 });

@@ -1,3 +1,4 @@
+import { musicTheme as colors } from "@/constants/theme";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
@@ -5,7 +6,7 @@ import { SQLiteProvider, type SQLiteDatabase } from "expo-sqlite";
 import { PlayerProvider } from "../context/PlayerContext";
 import { initDb } from "../database/database";
 import { runDatabaseSelfTest } from "../database/selfTest";
-// Keep the working pause/resume action with the original standard navigation styling.
+// Keep the working pause/resume action in the shared themed navigation header.
 import HeaderPlaybackControl from "@/components/music/HeaderPlaybackControl";
 
 // Development only: after the real database is ready, run the database self-test on a separate
@@ -46,8 +47,12 @@ export default function RootLayout() {
       }}
     >
       <PlayerProvider>
-        {/* Standard headers keep the design basic while retaining the global pause action. */}
+        {/* Use the shared dark surface and light text for navigation on every screen. */}
         <Stack screenOptions={{
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.background },
+          statusBarStyle: "light",
           headerRight: () => <HeaderPlaybackControl />,
         }}>
           <Stack.Screen name="index" options={{ title: "Home" }} />
@@ -59,8 +64,9 @@ export default function RootLayout() {
   );
 }
 
+// Database failure feedback uses the same surface, text and error colors as the app.
 const styles = StyleSheet.create({
-  errorContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  errorTitle: { fontSize: 18, fontWeight: "600", marginBottom: 8, textAlign: "center" },
-  errorText: { color: "#c00", textAlign: "center" },
+  errorContainer: { backgroundColor: colors.surface, flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
+  errorTitle: { color: colors.text, fontSize: 18, fontWeight: "600", marginBottom: 8, textAlign: "center" },
+  errorText: { color: colors.danger, textAlign: "center" },
 });

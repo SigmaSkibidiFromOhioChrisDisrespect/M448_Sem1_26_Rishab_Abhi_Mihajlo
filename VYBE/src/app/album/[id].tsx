@@ -149,27 +149,27 @@ export default function AlbumDetailsScreen() {
   );
 }
 
-// Basic artwork, white titles, and gray metadata match the original screen; touch targets remain usable on iPad.
+// Use dark accent text on the page canvas, keeping light text on dark artwork placeholders and retry buttons.
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: musicTheme.background },
   header: { paddingTop: 20, paddingBottom: 12 },
   searchLink: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", alignSelf: "flex-start", marginBottom: 12 },
-  searchLinkText: { color: musicTheme.text, fontSize: 18 },
+  searchLinkText: { color: musicTheme.accent, fontSize: 18 },
   pressed: { opacity: 0.75 },
   hero: { alignItems: "center", gap: 20, marginBottom: 30 },
   cover: { width: 190, height: 190, borderRadius: 12, backgroundColor: musicTheme.elevated, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   artwork: { width: "100%", height: "100%" },
   coverFallback: { color: musicTheme.muted, fontSize: 64 },
   details: { gap: 8, alignItems: "center", width: "100%" },
-  title: { color: musicTheme.text, fontSize: 24, lineHeight: 30, fontWeight: "bold", textAlign: "center" },
-  artist: { color: musicTheme.muted, fontSize: 16, lineHeight: 23, textAlign: "center" },
-  count: { color: musicTheme.muted, fontSize: 13 },
-  hint: { color: musicTheme.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 4 },
+  title: { color: musicTheme.accent, fontSize: 24, lineHeight: 30, fontWeight: "bold", textAlign: "center" },
+  artist: { color: musicTheme.accent, fontSize: 16, lineHeight: 23, textAlign: "center" },
+  count: { color: musicTheme.accent, fontSize: 13 },
+  hint: { color: musicTheme.accent, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 4 },
   status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 24 },
-  statusText: { color: musicTheme.muted, fontSize: 14 },
-  errorBox: { paddingVertical: 12, gap: 12, alignItems: "center" },
+  statusText: { color: musicTheme.accent, fontSize: 14 },
+  errorBox: { backgroundColor: musicTheme.surface, paddingVertical: 12, gap: 12, alignItems: "center" },
   error: { color: musicTheme.danger, fontSize: 14, lineHeight: 21, textAlign: "center" },
   retry: { minHeight: 44, paddingHorizontal: 18, borderRadius: 6, backgroundColor: musicTheme.elevated, justifyContent: "center" },
   retryText: { color: musicTheme.text, fontSize: 14 },
-  sectionTitle: { color: musicTheme.text, fontSize: 18, fontWeight: "600" },
+  sectionTitle: { color: musicTheme.accent, fontSize: 18, fontWeight: "600" },
 });

@@ -17,7 +17,8 @@ export default function Textfield({ placeholder, backgroundColor, value, onChang
       style={[styles.input, backgroundColor ? { backgroundColor } : undefined]}
       placeholder={placeholder}
       placeholderTextColor={colors.muted}
-      selectionColor={colors.accent}
+      // The page color contrasts with this dark input for a visible caret and selection.
+      selectionColor={colors.background}
       value={value}
       onChangeText={onChangeText}
       onSubmitEditing={onSubmitEditing}
@@ -28,7 +29,7 @@ export default function Textfield({ placeholder, backgroundColor, value, onChang
   );
 }
 
-// Use a basic gray input with a small border; retain responsive sizing and keyboard behavior.
+// Use the shared dark surface and border for a basic input with a small border; retain responsive sizing and keyboard behavior.
 const styles = StyleSheet.create({
   input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 10, fontSize: 16, color: colors.text, backgroundColor: colors.surface },
 });

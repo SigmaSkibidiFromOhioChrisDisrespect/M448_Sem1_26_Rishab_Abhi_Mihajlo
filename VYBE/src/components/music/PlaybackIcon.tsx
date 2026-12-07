@@ -1,8 +1,9 @@
 import { StyleSheet, View } from "react-native";
 import { musicTheme } from "@/constants/theme";
 
+// Default to the light foreground used by dark cards and headers.
 // Native shapes avoid missing icon fonts and render the same play/pause symbols on iPad and web.
-export default function PlaybackIcon({ playing, color = musicTheme.background }: {
+export default function PlaybackIcon({ playing, color = musicTheme.text }: {
   playing: boolean;
   color?: string;
 }) {

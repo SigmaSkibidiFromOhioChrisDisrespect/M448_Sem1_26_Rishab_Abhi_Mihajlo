@@ -22,9 +22,10 @@ export default function AlbumList({ albums }: AlbumListProps) {
   );
 }
 
+// Empty feedback shares the page background, rather than a dark song card.
 const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { paddingBottom: 20 },
   separator: { height: 12 },
-  empty: { color: colors.muted, textAlign: "center", padding: 20 },
+  empty: { color: colors.accent, textAlign: "center", padding: 20 },
 });
