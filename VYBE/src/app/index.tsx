@@ -1,8 +1,11 @@
 import SongList from "@/components/music/SongList";
 import { musicTheme as colors } from "@/constants/theme";
 import { usePlayerContext } from "@/context/PlayerContext";
-import { fetchRecentlyPlayed, type RecentlyPlayedSong } from "@/database/history";
-import { Link, useIsFocused } from "expo-router";
+import {
+  fetchRecentlyPlayed,
+  type RecentlyPlayedSong,
+} from "@/database/history";
+import { router, useIsFocused } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -32,7 +35,10 @@ export default function Index() {
       })
       .catch((reason: unknown) => {
         if (!active) return;
-        console.warn("[VYBE database] Could not load recently played songs:", reason);
+        console.warn(
+          "[VYBE database] Could not load recently played songs:",
+          reason,
+        );
         setError(true);
       })
       .finally(() => {
@@ -40,7 +46,9 @@ export default function Index() {
       });
 
     // A slow query must not overwrite a newer refresh or update a screen after leaving it.
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [db, isFocused, historyRevision, retryCount]);
 
   return (
@@ -53,20 +61,37 @@ export default function Index() {
         <View style={styles.header}>
           {/* Keep the basic home links, with the new history section immediately below them. */}
           <View style={styles.search}>
-            <Text style={styles.searchLabel}>Search</Text>
-            <Link href="/search" style={styles.searchLink}>Search for songs</Link>
+            <Pressable
+              onPress={() => router.push("/search")}
+              style={styles.searchButton}
+            >
+              <Text style={styles.searchButtonText}>Search for songs</Text>
+            </Pressable>
           </View>
-          <Text accessibilityRole="header" style={styles.heading}>Recently played</Text>
-          {loading && songs.length === 0 && <Text style={styles.message}>Loading recently played songs...</Text>}
+          <Text accessibilityRole="header" style={styles.heading}>
+            Recently played
+          </Text>
+          {loading && songs.length === 0 && (
+            <Text style={styles.message}>Loading recently played songs...</Text>
+          )}
           {/* Use readable dark text for the empty state on Home's light background. */}
           {!loading && !error && songs.length === 0 && (
-            <Text style={styles.message}>No recently played songs yet. Play a song from Search to get started.</Text>
+            <Text style={styles.message}>
+              No recently played songs yet. Play a song from Search to get
+              started.
+            </Text>
           )}
           {/* Preserve any loaded songs if a refresh fails and let the user retry without restarting. */}
           {error && (
             <View>
-              <Text accessibilityRole="alert" style={styles.message}>Could not load recently played songs.</Text>
-              <Pressable accessibilityRole="button" onPress={() => setRetryCount((count) => count + 1)} style={styles.retry}>
+              <Text accessibilityRole="alert" style={styles.message}>
+                Could not load recently played songs.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setRetryCount((count) => count + 1)}
+                style={styles.retry}
+              >
                 <Text style={styles.searchLink}>Try again</Text>
               </Pressable>
             </View>
@@ -84,7 +109,33 @@ const styles = StyleSheet.create({
   search: { alignItems: "center", paddingVertical: 20, gap: 8 },
   searchLabel: { color: colors.accent },
   searchLink: { color: colors.accent },
-  heading: { color: colors.accent, fontSize: 20, fontWeight: "600", marginTop: 12 },
+  heading: {
+    color: colors.accent,
+    fontSize: 20,
+    fontWeight: "600",
+    marginTop: 12,
+  },
   message: { color: colors.accent, marginTop: 12 },
-  retry: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 12 },
+  retry: {
+    minHeight: 44,
+    alignSelf: "flex-start",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
+  searchButton: {
+    backgroundColor: colors.accent,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginVertical: 15,
+    alignSelf: "center",
+  },
+
+  searchButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
+  },
 });
