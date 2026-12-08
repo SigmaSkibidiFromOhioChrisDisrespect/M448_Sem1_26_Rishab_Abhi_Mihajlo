@@ -52,14 +52,22 @@ export default function Index() {
   }, [db, isFocused, historyRevision, retryCount]);
 
   return (
-    // Reuse the song rows so playing, pausing and resuming work exactly like Search and Albums.
     <SongList
       songs={songs}
       style={styles.container}
       emptyMessage=""
       header={
         <View style={styles.header}>
-          {/* Keep the basic home links, with the new history section immediately below them. */}
+          {/* Welcome section */}
+          <View style={styles.welcome}>
+            <Text style={styles.welcomeTitle}>Welcome to Vybe</Text>
+            <Text style={styles.welcomeDescription}>
+              Your music, your mood, your Vybe. Discover new songs, enjoy your
+              favorites, and keep track of what you've been listening to.
+            </Text>
+          </View>
+
+          {/* Search button */}
           <View style={styles.search}>
             <Pressable
               onPress={() => router.push("/search")}
@@ -68,20 +76,22 @@ export default function Index() {
               <Text style={styles.searchButtonText}>Search for songs</Text>
             </Pressable>
           </View>
+
           <Text accessibilityRole="header" style={styles.heading}>
             Recently played
           </Text>
+
           {loading && songs.length === 0 && (
             <Text style={styles.message}>Loading recently played songs...</Text>
           )}
-          {/* Use readable dark text for the empty state on Home's light background. */}
+
           {!loading && !error && songs.length === 0 && (
             <Text style={styles.message}>
               No recently played songs yet. Play a song from Search to get
               started.
             </Text>
           )}
-          {/* Preserve any loaded songs if a refresh fails and let the user retry without restarting. */}
+
           {error && (
             <View>
               <Text accessibilityRole="alert" style={styles.message}>
@@ -104,6 +114,24 @@ export default function Index() {
 
 // Use the shared page background and its dark accent text; the shared song rows provide the existing artwork and controls.
 const styles = StyleSheet.create({
+  welcome: {
+    alignSelf: "center",
+    marginBottom: 24,
+  },
+
+  welcomeTitle: {
+    fontSize: 28,
+    fontWeight: "bold",
+    marginBottom: 8,
+    color: "#000",
+    marginLeft: 300,
+  },
+
+  welcomeDescription: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: "#666",
+  },
   container: { backgroundColor: colors.background },
   header: { marginBottom: 16 },
   search: { alignItems: "center", paddingVertical: 20, gap: 8 },
