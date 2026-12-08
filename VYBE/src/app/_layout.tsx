@@ -2,6 +2,7 @@ import { musicTheme as colors } from "@/constants/theme";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { SQLiteProvider, type SQLiteDatabase } from "expo-sqlite";
 import { PlayerProvider } from "../context/PlayerContext";
 import { initDb } from "../database/database";
@@ -47,12 +48,14 @@ export default function RootLayout() {
       }}
     >
       <PlayerProvider>
+        {/* Expo controls the status bar without the native-stack option that requires
+            UIViewControllerBasedStatusBarAppearance and triggers an iPad error when disabled. */}
+        <StatusBar style="light" />
         {/* Use the shared dark surface and light text for navigation on every screen. */}
         <Stack screenOptions={{
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.text,
           contentStyle: { backgroundColor: colors.background },
-          statusBarStyle: "light",
           headerRight: () => <HeaderPlaybackControl />,
         }}>
           <Stack.Screen name="index" options={{ title: "Home" }} />
