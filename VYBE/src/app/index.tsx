@@ -29,6 +29,7 @@ export default function Index() {
     setError(false);
 
     // The existing query returns the latest 20 distinct songs, newest first.
+    //easier to send code to api
     fetchRecentlyPlayed(db, 20)
       .then((recent) => {
         if (active) setSongs(recent);
