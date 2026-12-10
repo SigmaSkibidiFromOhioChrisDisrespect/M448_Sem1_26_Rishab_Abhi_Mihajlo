@@ -1,9 +1,9 @@
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
+import { Stack } from "expo-router";
+import { SQLiteProvider, type SQLiteDatabase } from "expo-sqlite";
+import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { SQLiteProvider, type SQLiteDatabase } from "expo-sqlite";
 import { PlayerProvider } from "../context/PlayerContext";
 import { initDb } from "../database/database";
 import { runDatabaseSelfTest } from "../database/selfTest";
@@ -51,9 +51,11 @@ export default function RootLayout() {
         {/* Expo controls the status bar without the native-stack option that requires
             UIViewControllerBasedStatusBarAppearance and triggers an iPad error when disabled. */}
         <StatusBar style="light" />
-        {/* Use the shared dark surface and light text for navigation on every screen. */}
+        {/* Blend the existing navigation into the dark canvas; keep the Expo status-bar fix above. */}
         <Stack screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerTitleStyle: { fontSize: 17, fontWeight: "600" },
           headerTintColor: colors.text,
           contentStyle: { backgroundColor: colors.background },
           headerRight: () => <HeaderPlaybackControl />,
@@ -69,7 +71,25 @@ export default function RootLayout() {
 
 // Database failure feedback uses the same surface, text and error colors as the app.
 const styles = StyleSheet.create({
-  errorContainer: { backgroundColor: colors.surface, flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  errorTitle: { color: colors.text, fontSize: 18, fontWeight: "600", marginBottom: 8, textAlign: "center" },
-  errorText: { color: colors.danger, textAlign: "center" },
+  errorContainer: { 
+    backgroundColor: colors.surface, 
+    flex: 1, 
+    alignItems: "center", 
+    justifyContent: "center", 
+    padding: 20 
+
+  },
+  errorTitle: { 
+    color: colors.text, 
+    fontSize: 18, 
+    fontWeight: "600", 
+    marginBottom: 8, 
+    textAlign: "center" 
+
+  },
+  errorText: { 
+    color: colors.danger, 
+    textAlign: "center" 
+
+  },
 });

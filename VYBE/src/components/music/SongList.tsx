@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { FlatList, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import { usePlayerContext } from "@/context/PlayerContext";
 import type { NewSong } from "@/types/music";
 import SongCard from "./SongCard";
@@ -48,16 +48,18 @@ export default function SongList({ songs, header, emptyMessage = "No songs to di
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      // Match the reference's clean list edges while retaining touch, wheel and keyboard scrolling.
+      showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.content, { paddingTop: embedded ? 0 : 20, paddingHorizontal: embedded ? 0 : width >= 768 ? 32 : 20, paddingBottom: Math.max(insets.bottom, 20) + 20 }]}
     />
   );
 }
 
-// Empty feedback uses dark accent text on the shared light page background.
-// Center the content on iPad while letting it shrink naturally for phones and split view.
+// Use the near-black canvas, tighter row spacing and muted empty feedback across the existing screens.
+// Preserve the centered iPad width and safe-area spacing for phones and split view.
 const styles = StyleSheet.create({
   list: { flex: 1, width: "100%", backgroundColor: colors.background },
   content: { width: "100%", maxWidth: 1040, alignSelf: "center", paddingTop: 20 },
-  separator: { height: 10 },
-  empty: { color: colors.accent, fontSize: 15, textAlign: "center", paddingVertical: 28, lineHeight: 23 },
+  separator: { height: 8 },
+  empty: { color: colors.muted, fontSize: 14, textAlign: "center", paddingVertical: 28, lineHeight: 22 },
 });

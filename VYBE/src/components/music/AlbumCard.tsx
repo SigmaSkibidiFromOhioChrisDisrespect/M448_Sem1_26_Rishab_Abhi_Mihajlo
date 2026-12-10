@@ -1,12 +1,12 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import type { Album } from "@/types/music";
 
 type AlbumCardProps = { album: Album };
 
 export default function AlbumCard({ album }: AlbumCardProps) {
-  // Keep the same album navigation and metadata while restoring the original small artwork row.
+  // Keep the existing album route and metadata when opening a compact album row.
   const openAlbum = () => router.push({
     pathname: "/album/[id]",
     params: {
@@ -29,13 +29,13 @@ export default function AlbumCard({ album }: AlbumCardProps) {
   );
 }
 
-// Album rows sit directly on the page background, so use its contrasting accent text.
-// Plain, flexible rows retain comfortable touch targets on both phones and iPad.
+// Small covers, bright titles and muted artists keep the album rows consistent with song results.
+// The whole row remains a generous touch target on phones and iPad.
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 65 },
-  pressed: { opacity: 0.7 },
-  artwork: { width: 65, height: 65, borderRadius: 6, backgroundColor: colors.elevated },
-  details: { flex: 1, minWidth: 0, gap: 4 },
-  title: { color: colors.accent, fontSize: 16, fontWeight: "600" },
-  artist: { color: colors.accent, fontSize: 14 },
+  container: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, padding: 10, borderRadius: 12, backgroundColor: colors.surface },
+  pressed: { backgroundColor: colors.elevated },
+  artwork: { width: 52, height: 52, borderRadius: 8, backgroundColor: colors.elevated },
+  details: { flex: 1, minWidth: 0, gap: 3 },
+  title: { color: colors.text, fontSize: 15, fontWeight: "600", lineHeight: 20 },
+  artist: { color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

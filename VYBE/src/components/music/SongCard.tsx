@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import type { NewSong } from "@/types/music";
 import PlaybackIcon from "./PlaybackIcon";
 
@@ -37,26 +37,28 @@ export default function SongCard({ song, isCurrent, isPlaying, onPress }: SongCa
           {seconds > 0 ? `  ·  Track ${duration}` : ""}
         </Text>
       </View>
-      {/* The entire row is one accessible button, including the 44-point icon target. */}
-      <View style={styles.control}>
-        {unavailable ? <Text style={styles.unavailableMark}>—</Text> : <PlaybackIcon playing={playing} color={colors.text} />}
+      {/* Purple highlights the current song without changing the single accessible row button. */}
+      <View style={[styles.control, isCurrent && styles.activeControl]}>
+        {unavailable ? <Text style={styles.unavailableMark}>—</Text> : <PlaybackIcon playing={playing} color={isCurrent ? colors.accent : colors.text} />}
       </View>
     </Pressable>
   );
 }
 
-// Restore plain gray song rows and white icons while preserving playback state and touch targets.
+// Compact dark rows keep 52-point covers, readable metadata and the existing 44-point playback target.
+// The current song gains an elevated surface and purple outline instead of changing the row layout.
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, padding: 10, borderRadius: 8, gap: 12, minHeight: 80 },
-  current: { backgroundColor: colors.accentSoft },
-  pressed: { opacity: 0.75 },
+  container: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.transparent, gap: 10, minHeight: 76 },
+  current: { backgroundColor: colors.elevated, borderColor: colors.accent },
+  pressed: { opacity: 0.8 },
   unavailable: { opacity: 0.6 },
-  artwork: { width: 60, height: 60, borderRadius: 6, backgroundColor: colors.elevated },
-  info: { flex: 1, minWidth: 0, gap: 4 },
-  title: { color: colors.text, fontSize: 15, fontWeight: "600" },
-  artist: { color: colors.muted, fontSize: 13 },
-  detail: { color: colors.muted, fontSize: 11 },
+  artwork: { width: 52, height: 52, borderRadius: 8, backgroundColor: colors.elevated },
+  info: { flex: 1, minWidth: 0, gap: 2 },
+  title: { color: colors.text, fontSize: 15, fontWeight: "600", lineHeight: 20 },
+  artist: { color: colors.muted, fontSize: 13, lineHeight: 17 },
+  detail: { color: colors.muted, fontSize: 12, lineHeight: 16 },
   activeDetail: { color: colors.text },
-  control: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  control: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  activeControl: { backgroundColor: colors.accentSoft },
   unavailableMark: { color: colors.muted, fontSize: 20 },
 });
