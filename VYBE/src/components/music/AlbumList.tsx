@@ -1,11 +1,11 @@
 import { FlatList, StyleSheet, Text, View } from "react-native";
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import type { Album } from "@/types/music";
 import AlbumCard from "./AlbumCard";
 
 type AlbumListProps = { albums: Album[] };
 
-// Restore the original vertical album list while preserving clickable album rows.
+// Keep the existing vertical list and album navigation within the compact search results.
 export default function AlbumList({ albums }: AlbumListProps) {
   return (
     <FlatList
@@ -22,10 +22,10 @@ export default function AlbumList({ albums }: AlbumListProps) {
   );
 }
 
-// Empty feedback shares the page background, rather than a dark song card.
+// Tighten row spacing and keep empty feedback readable on the near-black page.
 const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { paddingBottom: 20 },
-  separator: { height: 12 },
-  empty: { color: colors.accent, textAlign: "center", padding: 20 },
+  separator: { height: 8 },
+  empty: { color: colors.muted, fontSize: 14, lineHeight: 21, textAlign: "center", padding: 20 },
 });

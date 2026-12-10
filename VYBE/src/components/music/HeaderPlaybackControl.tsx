@@ -1,4 +1,4 @@
-import { musicTheme as colors } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { usePlayerContext } from "@/context/PlayerContext";
 import PlaybackIcon from "./PlaybackIcon";
@@ -16,15 +16,15 @@ export default function HeaderPlaybackControl() {
       onPress={isPlaying ? pauseSong : resumeSong}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <PlaybackIcon playing={isPlaying} color={colors.text} />
+      <PlaybackIcon playing={isPlaying} color={colors.accent} />
       <Text style={styles.label}>{isPlaying ? "Pause" : "Resume"}</Text>
     </Pressable>
   );
 }
 
-// Match the light header text so the icon and label remain visible on the dark surface.
+// A compact purple-tinted pill matches the active song while keeping a 44-point touch target.
 const styles = StyleSheet.create({
-  button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 8, marginRight: 8, minHeight: 44 },
-  label: { color: colors.text, fontSize: 14 },
-  pressed: { opacity: 0.7 },
+  button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12, marginRight: 4, minHeight: 44, borderRadius: 22, backgroundColor: colors.accentSoft },
+  label: { color: colors.text, fontSize: 13, fontWeight: "600" },
+  pressed: { opacity: 0.8 },
 });

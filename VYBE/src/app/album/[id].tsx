@@ -1,11 +1,11 @@
 // Keep album playback in the same song cards as search, with one scrollable page.
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
 import SongList from "@/components/music/SongList";
-import { musicTheme } from "@/constants/theme";
+import { colors } from "@/constants/colors";
 import { getITunesAlbumTracks } from "@/services/api/itunes";
 import type { NewSong } from "@/types/music";
+import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 // Normalize route values instead of trusting a type annotation on a direct URL.
 type AlbumParams = {
@@ -27,6 +27,9 @@ type AlbumLoadState = {
 
 export default function AlbumDetailsScreen() {
   const params = useLocalSearchParams<AlbumParams>();
+  // Keep the cover and metadata side by side only when the tablet has enough room.
+  const { width } = useWindowDimensions();
+  const wide = width >= 768;
   // Subscribe to navigation state instead of reading the imperative router during render.
   const canGoBack = useCanGoBack();
   const albumId = firstParam(params.id);
@@ -91,16 +94,17 @@ export default function AlbumDetailsScreen() {
         </Pressable>
       )}
 
-      {/* Restore the simple centered album header while keeping it in the scrolling track list. */}
-      <View style={styles.hero}>
-        <View style={styles.cover}>
+      {/* The reference uses prominent artwork and left-aligned album information above compact tracks. */}
+      <View style={[styles.hero, wide && styles.heroWide]}>
+        <View style={[styles.cover, wide && styles.coverWide]}>
           {artworkUrl ? (
             <Image source={{ uri: artworkUrl }} style={styles.artwork} accessible={false} />
           ) : (
             <Text style={styles.coverFallback} accessible={false}>♫</Text>
           )}
         </View>
-        <View style={styles.details}>
+        <View style={[styles.details, wide && styles.detailsWide]}>
+          <Text style={styles.eyebrow}>ALBUM</Text>
           <Text accessibilityRole="header" style={styles.title}>{title}</Text>
           <Text style={styles.artist}>{artist}</Text>
           <Text style={styles.count}>
@@ -114,7 +118,7 @@ export default function AlbumDetailsScreen() {
       {/* Loading and retry feedback live in the header, avoiding another nested vertical list. */}
       {loading && (
         <View style={styles.status}>
-          <ActivityIndicator color={musicTheme.accent} accessibilityLabel="Loading album tracks" />
+          <ActivityIndicator color={colors.accent} accessibilityLabel="Loading album tracks" />
           <Text style={styles.statusText}>Loading album tracks…</Text>
         </View>
       )}
@@ -149,27 +153,129 @@ export default function AlbumDetailsScreen() {
   );
 }
 
-// Use dark accent text on the page canvas, keeping light text on dark artwork placeholders and retry buttons.
+// One shared dark palette styles the album hero, feedback, and track heading on phone and iPad.
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: musicTheme.background },
-  header: { paddingTop: 20, paddingBottom: 12 },
-  searchLink: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", alignSelf: "flex-start", marginBottom: 12 },
-  searchLinkText: { color: musicTheme.accent, fontSize: 18 },
+  screen: { 
+    flex: 1, 
+    backgroundColor: colors.background
+  },
+  header: { 
+    paddingTop: 4, 
+    paddingBottom: 12 
+
+  },
+  searchLink: { 
+    minHeight: 44, 
+    paddingHorizontal: 4, 
+    justifyContent: "center", 
+    alignSelf: "flex-start", 
+    marginBottom: 12
+   },
+  searchLinkText: { 
+    color: colors.text, 
+    fontSize: 16 
+
+  },
   pressed: { opacity: 0.75 },
-  hero: { alignItems: "center", gap: 20, marginBottom: 30 },
-  cover: { width: 190, height: 190, borderRadius: 12, backgroundColor: musicTheme.elevated, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  artwork: { width: "100%", height: "100%" },
-  coverFallback: { color: musicTheme.muted, fontSize: 64 },
-  details: { gap: 8, alignItems: "center", width: "100%" },
-  title: { color: musicTheme.accent, fontSize: 24, lineHeight: 30, fontWeight: "bold", textAlign: "center" },
-  artist: { color: musicTheme.accent, fontSize: 16, lineHeight: 23, textAlign: "center" },
-  count: { color: musicTheme.accent, fontSize: 13 },
-  hint: { color: musicTheme.accent, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 4 },
-  status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 24 },
-  statusText: { color: musicTheme.accent, fontSize: 14 },
-  errorBox: { backgroundColor: musicTheme.surface, paddingVertical: 12, gap: 12, alignItems: "center" },
-  error: { color: musicTheme.danger, fontSize: 14, lineHeight: 21, textAlign: "center" },
-  retry: { minHeight: 44, paddingHorizontal: 18, borderRadius: 6, backgroundColor: musicTheme.elevated, justifyContent: "center" },
-  retryText: { color: musicTheme.text, fontSize: 14 },
-  sectionTitle: { color: musicTheme.accent, fontSize: 18, fontWeight: "600" },
+  hero: { 
+    alignItems: "center", 
+    gap: 22, 
+    marginBottom: 28 
+
+  },
+  heroWide: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: 28 },
+  cover: { 
+    width: "100%", 
+    maxWidth: 320, 
+    aspectRatio: 1, 
+    borderRadius: 12, 
+    backgroundColor: colors.elevated, 
+    overflow: "hidden", 
+    alignItems: "center", 
+    justifyContent: "center" },
+  coverWide: { 
+    width: 240,
+  },
+  artwork: { 
+    width: "100%", 
+    height: "100%",
+  },
+  coverFallback: { 
+    color: colors.muted, 
+    fontSize: 64
+  },
+  details: { 
+    gap: 7, 
+    alignItems: "flex-start", 
+    width: "100%" 
+
+  },
+  detailsWide: { 
+    flex: 1, 
+    width: "auto", 
+    minWidth: 0 
+
+  },
+  eyebrow: { 
+    color: colors.muted, 
+    fontSize: 10, 
+    fontWeight: "700", 
+    letterSpacing: 2 
+
+  },
+  title: { 
+    color: colors.text, 
+    fontSize: 28, 
+    lineHeight: 34, 
+    fontWeight: "700" },
+  artist: { 
+    color: colors.muted, 
+    fontSize: 15, 
+    lineHeight: 22 },
+  count: { color: colors.muted, fontSize: 12 },
+  hint: { 
+    color: colors.muted, 
+    fontSize: 13, 
+    lineHeight: 20, 
+    marginTop: 8 
+  },
+  status: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "center", 
+    gap: 12, 
+    paddingVertical: 24 
+
+  },
+  statusText: { 
+    color: colors.muted, 
+    fontSize: 14 },
+  errorBox: { 
+    backgroundColor: colors.surface, 
+    borderRadius: 12, 
+    padding: 16, 
+    gap: 12, 
+    alignItems: "center" },
+  error: { 
+    color: colors.danger, 
+    fontSize: 14, 
+    lineHeight: 21, 
+    textAlign: "center" },
+  retry: { 
+    minHeight: 44, 
+    paddingHorizontal: 18, 
+    borderRadius: 10, 
+    backgroundColor: colors.accent, 
+    justifyContent: "center" },
+  retryText: { 
+    color: colors.onAccent, 
+    fontSize: 14, 
+    fontWeight: "600" },
+  sectionTitle: { 
+    color: colors.text, 
+    fontSize: 18, 
+    fontWeight: "700" },
 });
