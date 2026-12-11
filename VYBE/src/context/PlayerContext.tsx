@@ -1,3 +1,4 @@
+//https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc/shared/c/6b0ef5aa-5a9c-83ea-8ea6-e31cc98f254a?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
 import {
   createContext,
   ReactNode,
@@ -106,7 +107,10 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
         setHistoryRevision((revision) => revision + 1);
       })
       .catch((error) => {
-        console.warn("[VYBE database] Could not save listening history:", error);
+        console.warn(
+          "[VYBE database] Could not save listening history:",
+          error,
+        );
       });
   };
 

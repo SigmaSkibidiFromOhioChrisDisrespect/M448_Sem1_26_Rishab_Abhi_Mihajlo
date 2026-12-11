@@ -1,3 +1,5 @@
+//https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc/shared/c/6b0ef5aa-5a9c-83ea-8ea6-e31cc98f254a?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
+
 /**
  * Contains functions for managing song data in the database.
  * Handles inserting, retrieving, updating, and deleting songs.
@@ -27,7 +29,10 @@ export const validateSong = (song: NewSong): NewSong => {
     artist: String(song.artist ?? "").trim() || "Unknown artist",
     album: song.album ?? "",
     artworkUrl: song.artworkUrl ?? "",
-    duration: Number.isFinite(song.duration) && song.duration > 0 ? Math.floor(song.duration) : 0,
+    duration:
+      Number.isFinite(song.duration) && song.duration > 0
+        ? Math.floor(song.duration)
+        : 0,
     audioUrl: song.audioUrl ?? null,
   };
 };

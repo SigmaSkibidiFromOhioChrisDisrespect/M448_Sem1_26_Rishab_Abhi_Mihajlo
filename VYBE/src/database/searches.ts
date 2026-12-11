@@ -1,3 +1,5 @@
+//https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc/shared/c/6b0ef809-515c-83ea-bf1a-c7c52782ba3b?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
+
 /**
  * Contains functions for managing search data in the database.
  * Handles saving, retrieving, and organizing the user's recent searches.
@@ -20,7 +22,9 @@ export const insertSearch = async (
   db: SQLiteDatabase,
   query: string,
 ): Promise<number> => {
-  const cleanedQuery = String(query ?? "").trim().slice(0, MAX_QUERY_LENGTH);
+  const cleanedQuery = String(query ?? "")
+    .trim()
+    .slice(0, MAX_QUERY_LENGTH);
   if (!cleanedQuery) {
     throw new Error("Cannot save an empty search.");
   }
