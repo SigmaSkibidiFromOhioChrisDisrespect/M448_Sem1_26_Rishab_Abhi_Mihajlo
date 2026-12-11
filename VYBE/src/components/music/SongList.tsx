@@ -1,9 +1,10 @@
-import type { ReactElement } from "react";
-import { FlatList, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+// https://chatgpt.com/s/cx_6b1b6ba78a1481918f93ed4dd22e03e8
 import { colors } from "@/constants/colors";
 import { usePlayerContext } from "@/context/PlayerContext";
 import type { NewSong } from "@/types/music";
+import type { ReactElement } from "react";
+import { FlatList, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SongCard from "./SongCard";
 
 type SongListProps = {

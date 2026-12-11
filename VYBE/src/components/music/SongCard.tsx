@@ -1,8 +1,9 @@
 // Use the shared button while preserving this screen or card's styles and actions.
+// https://chatgpt.com/s/cx_6b1b6ba78a1481918f93ed4dd22e03e8
 import Button from "@/components/common/Button";
-import { Image, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/constants/colors";
 import type { NewSong } from "@/types/music";
+import { Image, StyleSheet, Text, View } from "react-native";
 import PlaybackIcon from "./PlaybackIcon";
 
 type SongCardProps = {

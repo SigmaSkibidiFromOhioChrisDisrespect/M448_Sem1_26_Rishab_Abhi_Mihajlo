@@ -1,9 +1,10 @@
 // Use the shared button while preserving this screen or card's styles and actions.
+// Displaying album https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6afb217f-b650-83ea-8189-12c7f2a3d0c5?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
 import Button from "@/components/common/Button";
-import { Image, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
 import { colors } from "@/constants/colors";
 import type { Album } from "@/types/music";
+import { router } from "expo-router";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 type AlbumCardProps = { album: Album };
 
