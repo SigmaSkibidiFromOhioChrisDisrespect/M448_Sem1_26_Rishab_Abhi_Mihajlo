@@ -1,6 +1,6 @@
-
-import { useState } from "react";
+//https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc/shared/c/6b0ef5aa-5a9c-83ea-8ea6-e31cc98f254a?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
 import { useSQLiteContext } from "expo-sqlite";
+import { useState } from "react";
 import { insertSearch } from "../database/searches";
 // Search both iTunes result types; search songs do not have a local database ID yet.
 import { searchAlbums, searchMusic } from "../services/musicService";
@@ -33,7 +33,10 @@ export function useSearch() {
         searchAlbums(query),
       ]);
 
-      if (songResults.status === "rejected" && albumResults.status === "rejected") {
+      if (
+        songResults.status === "rejected" &&
+        albumResults.status === "rejected"
+      ) {
         throw new Error("iTunes search failed.");
       }
 
@@ -41,11 +44,7 @@ export function useSearch() {
       setSongs(songResults.status === "fulfilled" ? songResults.value : []);
       setAlbums(albumResults.status === "fulfilled" ? albumResults.value : []);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
       // Clear both result types when the entire search fails.
       setSongs([]);
       setAlbums([]);
