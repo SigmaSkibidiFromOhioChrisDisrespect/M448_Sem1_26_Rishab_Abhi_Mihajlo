@@ -1,3 +1,5 @@
+//never implemented since we dont use playlist
+
 import { createContext, ReactNode, useContext, useState } from "react";
 
 import { Playlist } from "../types/playlist";

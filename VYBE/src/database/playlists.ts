@@ -1,3 +1,5 @@
+//never implemented since we dont use playlist
+
 /**
  * Contains functions for managing playlist data in the database.
  * Handles inserting, retrieving, updating, and deleting playlists.
