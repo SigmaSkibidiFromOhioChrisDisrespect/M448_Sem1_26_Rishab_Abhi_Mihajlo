@@ -1,4 +1,4 @@
-// Album list in search https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6afb217f-b650-83ea-8189-12c7f2a3d0c5?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
+// Album list in search https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6afb217f-b650-83ea-8189-12c7f2a3d0c5?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft to help with errors and how it should look
 import { colors } from "@/constants/colors";
 import type { Album } from "@/types/music";
 import { FlatList, StyleSheet, Text, View } from "react-native";

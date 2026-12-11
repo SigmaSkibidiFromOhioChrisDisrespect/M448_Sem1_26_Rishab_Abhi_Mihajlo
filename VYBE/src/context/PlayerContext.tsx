@@ -90,7 +90,9 @@ function AudioPlayerProvider({ children }: { children: ReactNode }) {
     }
 
     player.replace(song.audioUrl);
-    player.play();
+    player.play(); // https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6b0d9898-b630-83e9-80b1-aa90fc677ac5?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft helped
+    // in making the itunes api correspond to play
+
 
     setCurrentSong(song);
     setCurrentTime(0);

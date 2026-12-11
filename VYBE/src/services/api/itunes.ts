@@ -12,7 +12,8 @@ export async function searchITunes(
     limit: "15",
     country: "us",
   });
-
+// Aided by https://chatgpt.com/g/g-p-6aeca1fb11c481919f6f19c02e8d75bc-vybe/shared/c/6af3378c-941c-83e9-90e0-abcee192b710?owner_user_id=user-lOkMZ1kJ0ZjFtJY2NevTP7Ft
+// finalizing how code should look and how to implement API
   const response = await fetch(
     `https://itunes.apple.com/search?${params}`
   );

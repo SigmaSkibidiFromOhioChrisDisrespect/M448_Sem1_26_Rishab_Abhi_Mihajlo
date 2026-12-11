@@ -1,4 +1,4 @@
-// https://chatgpt.com/s/cx_6b1b6ba78a1481918f93ed4dd22e03e8
+// https://chatgpt.com/s/cx_6b1b6ba78a1481918f93ed4dd22e03e8 helped with using API for flatlist
 import { colors } from "@/constants/colors";
 import { usePlayerContext } from "@/context/PlayerContext";
 import type { NewSong } from "@/types/music";
