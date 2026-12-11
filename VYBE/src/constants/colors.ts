@@ -1,5 +1,3 @@
-// The single palette for screens, controls, artwork placeholders, and app startup.
-// Dark neutral layers and purple actions follow the reference; text stays bright for contrast.
 export const colors = {
   background: "#0B0B0F",
   surface: "#15151C",

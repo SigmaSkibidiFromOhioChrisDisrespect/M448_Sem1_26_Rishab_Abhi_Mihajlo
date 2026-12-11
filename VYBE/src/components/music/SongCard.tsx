@@ -1,4 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/constants/colors";
 import type { NewSong } from "@/types/music";
 import PlaybackIcon from "./PlaybackIcon";
@@ -19,8 +21,7 @@ export default function SongCard({ song, isCurrent, isPlaying, onPress }: SongCa
   const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Button
       accessibilityLabel={unavailable ? `${song.title}, preview unavailable` : `${action} ${song.title} by ${song.artist}`}
       accessibilityState={{ disabled: unavailable, selected: isCurrent }}
       disabled={unavailable}
@@ -41,7 +42,7 @@ export default function SongCard({ song, isCurrent, isPlaying, onPress }: SongCa
       <View style={[styles.control, isCurrent && styles.activeControl]}>
         {unavailable ? <Text style={styles.unavailableMark}>—</Text> : <PlaybackIcon playing={playing} color={isCurrent ? colors.accent : colors.text} />}
       </View>
-    </Pressable>
+    </Button>
   );
 }
 

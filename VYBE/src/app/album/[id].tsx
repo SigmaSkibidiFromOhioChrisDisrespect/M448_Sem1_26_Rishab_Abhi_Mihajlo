@@ -1,3 +1,5 @@
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
 // Keep album playback in the same song cards as search, with one scrollable page.
 import SongList from "@/components/music/SongList";
 import { colors } from "@/constants/colors";
@@ -5,7 +7,7 @@ import { getITunesAlbumTracks } from "@/services/api/itunes";
 import type { NewSong } from "@/types/music";
 import { router, useCanGoBack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 // Normalize route values instead of trusting a type annotation on a direct URL.
 type AlbumParams = {
@@ -84,14 +86,13 @@ export default function AlbumDetailsScreen() {
     <View style={styles.header}>
       {/* A direct album URL has no stack back button, so provide a way into search. */}
       {!canGoBack && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
           accessibilityLabel="Go to search"
           onPress={() => router.replace("/search")}
           style={({ pressed }) => [styles.searchLink, pressed && styles.pressed]}
         >
           <Text style={styles.searchLinkText}>‹ Search</Text>
-        </Pressable>
+        </Button>
       )}
 
       {/* The reference uses prominent artwork and left-aligned album information above compact tracks. */}
@@ -126,14 +127,13 @@ export default function AlbumDetailsScreen() {
         <View style={styles.errorBox}>
           <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
           {validAlbum && (
-            <Pressable
-              accessibilityRole="button"
+            <Button
               accessibilityLabel="Retry loading album tracks"
               onPress={() => setRetry((value) => value + 1)}
               style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
             >
               <Text style={styles.retryText}>Try again</Text>
-            </Pressable>
+            </Button>
           )}
         </View>
       )}

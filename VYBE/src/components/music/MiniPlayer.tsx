@@ -3,7 +3,9 @@
 
 import { colors } from "@/constants/colors";
 import { usePlayerContext } from "@/context/PlayerContext";
-import { Button, StyleSheet, Text } from "react-native";
+// Reuse the same button component as the visible playback and search controls.
+import Button from "@/components/common/Button";
+import { StyleSheet, Text } from "react-native";
 
 export default function MiniPlayer() {
   const { currentSong, isPlaying, pauseSong, resumeSong } = usePlayerContext();
@@ -16,15 +18,20 @@ export default function MiniPlayer() {
       <Text style={styles.title}>{currentSong.title}</Text>
 
       <Button
-        color={colors.accent}
-        title={isPlaying ? "Pause" : "Play"}
         onPress={isPlaying ? pauseSong : resumeSong}
-      />
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      >
+        <Text style={styles.buttonText}>{isPlaying ? "Pause" : "Play"}</Text>
+      </Button>
     </>
   );
 }
 
 // White title text remains readable wherever this existing component sits on a dark screen.
 const styles = StyleSheet.create({
+  // Supply the themed label and touch target previously supplied by the native Button.
+  button: { backgroundColor: colors.accent, minHeight: 44, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  buttonText: { color: colors.onAccent, fontSize: 14, fontWeight: "600" },
+  pressed: { opacity: 0.75 },
   title: { color: colors.text, fontSize: 15, fontWeight: "600", lineHeight: 20 },
 });

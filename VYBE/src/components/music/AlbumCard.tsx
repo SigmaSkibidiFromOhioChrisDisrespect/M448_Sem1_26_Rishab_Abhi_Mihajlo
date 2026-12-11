@@ -1,4 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { colors } from "@/constants/colors";
 import type { Album } from "@/types/music";
@@ -19,13 +21,13 @@ export default function AlbumCard({ album }: AlbumCardProps) {
   });
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Open ${album.title} by ${album.artist}`} accessibilityHint="View the album tracks and available previews" onPress={openAlbum} style={({ pressed }) => [styles.container, pressed && styles.pressed]}>
+    <Button accessibilityLabel={`Open ${album.title} by ${album.artist}`} accessibilityHint="View the album tracks and available previews" onPress={openAlbum} style={({ pressed }) => [styles.container, pressed && styles.pressed]}>
       <Image source={album.artworkUrl ? { uri: album.artworkUrl } : undefined} style={styles.artwork} accessible={false} />
       <View style={styles.details}>
         <Text style={styles.title} numberOfLines={2}>{album.title}</Text>
         <Text style={styles.artist} numberOfLines={2}>{album.artist}</Text>
       </View>
-    </Pressable>
+    </Button>
   );
 }
 

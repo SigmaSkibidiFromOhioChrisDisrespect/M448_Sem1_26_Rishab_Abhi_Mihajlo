@@ -1,10 +1,12 @@
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
 import Textfield from "@/components/common/Textfield";
 import AlbumList from "@/components/music/AlbumList";
 import SongList from "@/components/music/SongList";
 import { colors } from "@/constants/colors";
 import { useSearch } from "@/hooks/useSearch";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 export default function SearchScreen() {
   const [query, setQuery] = useState("");
@@ -27,9 +29,9 @@ export default function SearchScreen() {
             <Textfield placeholder="Search songs, albums, or artists..." value={query} onChangeText={setQuery} onSubmitEditing={handleSearch} />
           </View>
           {/* Keep an easy-to-tap search action for iPad and hardware keyboard users. */}
-          <Pressable accessibilityRole="button" accessibilityLabel="Search" accessibilityState={{ disabled: loading || !query.trim() }} disabled={loading || !query.trim()} onPress={handleSearch} style={({ pressed }) => [styles.searchButton, (pressed || loading || !query.trim()) && styles.dimmed]}>
+          <Button accessibilityLabel="Search" accessibilityState={{ disabled: loading || !query.trim() }} disabled={loading || !query.trim()} onPress={handleSearch} style={({ pressed }) => [styles.searchButton, (pressed || loading || !query.trim()) && styles.dimmed]}>
             <Text style={styles.buttonText}>Search</Text>
-          </Pressable>
+          </Button>
         </View>
         {loading && <ActivityIndicator accessibilityLabel="Searching music" size="large" color={colors.accent} style={styles.status} />}
         {error && <Text accessibilityRole="alert" style={styles.error}>{error} Try searching again.</Text>}

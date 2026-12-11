@@ -1,3 +1,5 @@
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
 import SongList from "@/components/music/SongList";
 import { colors } from "@/constants/colors";
 import { usePlayerContext } from "@/context/PlayerContext";
@@ -9,7 +11,7 @@ import {
 import { router, useIsFocused } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 export default function Index() {
   // Read the existing SQL history; the player saves songs when playback starts.
@@ -97,8 +99,7 @@ export default function Index() {
           <Text style={styles.title}>Find your next favorite.</Text>
 
           <View style={styles.search}>
-            <Pressable
-              accessibilityRole="button"
+            <Button
               onPress={() => router.push("/search")}
               style={({ pressed }) => [
                 styles.searchButton,
@@ -106,7 +107,7 @@ export default function Index() {
               ]}
             >
               <Text style={styles.searchButtonText}>Search for songs</Text>
-            </Pressable>
+            </Button>
           </View>
 
           {/* Keep Clear beside its section with busy and disabled states. */}
@@ -115,8 +116,7 @@ export default function Index() {
               Recently played
             </Text>
 
-            <Pressable
-              accessibilityRole="button"
+            <Button
               accessibilityLabel="Clear recently played"
               accessibilityState={{
                 disabled: clearing || loading || songs.length === 0,
@@ -133,7 +133,7 @@ export default function Index() {
               <Text style={styles.clearText}>
                 {clearing ? "Clearing…" : "Clear"}
               </Text>
-            </Pressable>
+            </Button>
           </View>
 
           {/* A failed deletion keeps existing songs visible and allows retry. */}
@@ -161,13 +161,12 @@ export default function Index() {
                 Could not load recently played songs.
               </Text>
 
-              <Pressable
-                accessibilityRole="button"
+              <Button
                 onPress={() => setRetryCount((count) => count + 1)}
                 style={styles.retry}
               >
                 <Text style={styles.searchLink}>Try again</Text>
-              </Pressable>
+              </Button>
             </View>
           )}
         </View>

@@ -1,5 +1,7 @@
+// Use the shared button while preserving this screen or card's styles and actions.
+import Button from "@/components/common/Button";
 import { colors } from "@/constants/colors";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { usePlayerContext } from "@/context/PlayerContext";
 import PlaybackIcon from "./PlaybackIcon";
 
@@ -10,15 +12,14 @@ export default function HeaderPlaybackControl() {
   if (!currentSong) return null;
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Button
       accessibilityLabel={`${isPlaying ? "Pause" : "Resume"} current song: ${currentSong.title}`}
       onPress={isPlaying ? pauseSong : resumeSong}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <PlaybackIcon playing={isPlaying} color={colors.accent} />
       <Text style={styles.label}>{isPlaying ? "Pause" : "Resume"}</Text>
-    </Pressable>
+    </Button>
   );
 }
 
